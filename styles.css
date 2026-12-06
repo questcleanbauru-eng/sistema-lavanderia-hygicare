@@ -3439,3 +3439,72 @@ footer { padding: 0.75rem 1rem; margin-top: 1rem; font-size: 0.75rem; }
 /* Excluir discreto também nos painéis de vazão, tipos de nota e checklist */
 .vazao-mgr-panel button[onclick*="_deleteVazao"] { filter: grayscale(1); opacity: 0.6; background: transparent; border: 0; min-width: 36px; min-height: 36px; cursor: pointer; }
 .vazao-mgr-panel button[onclick*="_deleteVazao"]:hover { filter: none; opacity: 1; }
+
+/* =====================================================================
+   VISITAS — tela "Finalizar relatório" (a visita abre em tela cheia)
+   ===================================================================== */
+.vf-bar { display: none; }
+.visit-card--focus {
+  position: fixed; inset: 0; z-index: 450;
+  margin: 0 !important;
+  border: 0 !important; border-radius: 0 !important;
+  border-top: 3px solid var(--vc-accent, #f59e0b) !important;
+  background: var(--bg);
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  display: flex; flex-direction: column;
+  animation: fadeIn 0.15s ease;
+}
+.visit-card--focus .vf-bar {
+  display: flex; align-items: center; gap: 0.6rem;
+  position: sticky; top: 0; z-index: 3;
+  min-height: 52px;
+  padding: calc(0.35rem + env(safe-area-inset-top, 0px)) 0.75rem 0.35rem;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.vf-back {
+  min-height: 44px; padding: 0 0.75rem 0 0.4rem;
+  background: none; border: 0; border-radius: var(--radius-sm);
+  color: var(--primary); font-family: inherit; font-size: 0.92rem; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+}
+.vf-back:hover { background: var(--primary-light); }
+.vf-title { font-size: 0.95rem; font-weight: 800; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visit-card--focus .visit-head,
+.visit-card--focus .visit-body { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+.visit-card--focus .visit-head { cursor: default; background: #fff; border: 1px solid var(--border); border-top: 0; padding: 0.6rem 0.85rem; }
+.visit-card--focus .visit-head:hover { background: #fff; }
+.visit-card--focus .visit-head .v-arr,
+.visit-card--focus .visit-head .btn-primary,
+.visit-card--focus .visit-head .btn-danger { display: none !important; }
+.visit-card--focus .visit-head .visit-pill { margin-left: auto; }
+.visit-card--focus .visit-body { flex: 1 0 auto; border: 1px solid var(--border); border-top: 0; background: #fff; padding: 0.75rem 0.85rem 0; }
+.visit-card--focus .visit-body textarea { min-height: 110px; font-size: 1rem; }
+.visit-card--focus .visit-body input[type="date"] { font-size: 1rem; min-height: 44px; }
+.visit-card--focus .visit-ck-grid label { min-height: 40px; display: flex; align-items: center; gap: 0.5rem; }
+/* Botões de ação fixos no rodapé da tela */
+.visit-card--focus .visit-actions {
+  position: sticky; bottom: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+  margin: 0.75rem -0.85rem 0;
+  padding: 0.6rem 0.85rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  background: #fff;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+}
+.visit-card--focus .visit-actions button { min-height: 44px !important; flex: 1 1 auto; }
+.visit-card--focus .visit-actions .btn-primary { flex: 2 1 100%; order: -1; font-size: 0.95rem !important; }
+.visit-card--focus .visit-actions .btn-danger { flex: 0 0 44px; }
+body.visit-focus-open { overflow: hidden; }
+body.visit-focus-open .bottom-nav,
+body.visit-focus-open .fab-btn { display: none !important; }
+@media (min-width: 641px) {
+  .visit-card--focus { background: rgba(15,23,42,0.35); padding: 0 0 1rem; }
+  .visit-card--focus .vf-bar { width: 100%; max-width: 760px; margin: 0 auto; border: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .visit-card--focus .visit-actions .btn-primary { flex: 2 1 auto; order: 0; }
+}
+/* rodapé da tela de finalizar: principal em cima, demais numa linha só */
+.visit-card--focus .visit-actions button { width: auto !important; }
+.visit-card--focus .visit-actions .btn-secondary { flex: 1 1 0; min-width: 0; padding-left: 0.4rem !important; padding-right: 0.4rem !important; }
+.visit-card--focus .visit-actions .btn-danger { flex: 0 0 44px; background: transparent !important; border-color: transparent !important; filter: grayscale(1); opacity: 0.7; }
+.visit-card--focus .visit-actions .btn-danger:hover { filter: none; opacity: 1; background: #fef2f2 !important; border-color: #fecaca !important; }

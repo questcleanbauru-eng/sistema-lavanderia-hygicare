@@ -1436,6 +1436,7 @@ ${printScript}
 
     function show(id) {
       if (id !== 'screen-form') _clearEditMode();
+      if (document.body.classList.contains('visit-focus-open')) window._closeVisitFocus?.();
       screens.forEach(s => s.classList.add('hidden'));
       const target = document.getElementById(id);
       target.classList.remove('hidden');
@@ -6010,6 +6011,43 @@ ${printScript}
       return removed;
     }
 
+    // ── Tela "Finalizar relatório" (a visita abre em tela cheia) ──
+    let _visitFocusId = null, _visitFocusDraft = false;
+    function _openVisitFocus(id) {
+      const card = document.querySelector(`.visit-card[data-visit-id="${CSS.escape(String(id))}"]`);
+      if (!card) return;
+      document.querySelectorAll('.visit-card--focus').forEach(c => { if (c !== card) c.classList.remove('visit-card--focus'); });
+      const b = document.getElementById('vbody-' + id); if (b) b.hidden = false;
+      const arr = card.querySelector('.v-arr'); if (arr) arr.textContent = '▼';
+      const wasOpen = card.classList.contains('visit-card--focus');
+      card.classList.add('visit-card--focus');
+      document.body.classList.add('visit-focus-open');
+      if (_visitFocusId !== id) {
+        card.scrollTop = 0;
+        try { history.pushState({ visitFocus: String(id) }, ''); } catch (e) {}
+      } else if (!wasOpen) {
+        card.scrollTop = card._vfScroll || 0;
+      }
+      _visitFocusId = id;
+      _visitFocusDraft = !card.classList.contains('visit-card--done');
+    }
+    window._visitHeadTap = function(id, head) {
+      if (head.closest('.visit-card')?.classList.contains('visit-card--focus')) return;
+      _openVisitFocus(id);
+    };
+    window._closeVisitFocus = function(fromPop) {
+      _visitFocusId = null;
+      document.querySelectorAll('.visit-card--focus').forEach(c => {
+        c.classList.remove('visit-card--focus');
+        const b = c.querySelector('.visit-body'); if (b) b.hidden = true;
+        const a = c.querySelector('.v-arr'); if (a) a.textContent = '▶';
+      });
+      document.body.classList.remove('visit-focus-open');
+      if (!fromPop && history.state && history.state.visitFocus) { try { history.back(); } catch (e) {} }
+    };
+    // Botão "voltar" do celular fecha a tela de finalizar em vez de sair do app
+    window.addEventListener('popstate', () => { if (_visitFocusId || document.body.classList.contains('visit-focus-open')) window._closeVisitFocus(true); });
+
     async function renderVisitsList() {
       const list = document.getElementById('visits-list');
       if (!list) return;
@@ -6020,6 +6058,8 @@ ${printScript}
       const _ckVals = {};
       list.querySelectorAll('[id^="vck-"]').forEach(g => { _ckVals[g.id] = {}; g.querySelectorAll('input[data-vck]').forEach(cb => { _ckVals[g.id][cb.dataset.vck] = cb.checked; }); });
       const _scrollY = window.scrollY;
+      const _vfCard = list.querySelector('.visit-card--focus');
+      const _vfScroll = _vfCard ? _vfCard.scrollTop : 0;
       const _restoreVisitUi = () => {
         _openBodies.forEach(id => {
           const b = document.getElementById(id); if (!b) return;
@@ -6029,6 +6069,13 @@ ${printScript}
         Object.entries(_fieldVals).forEach(([id, val]) => { const el = document.getElementById(id); if (el && val != null && el.value !== val) el.value = val; });
         Object.entries(_ckVals).forEach(([gid, m]) => { const g = document.getElementById(gid); if (g) g.querySelectorAll('input[data-vck]').forEach(cb => { if (cb.dataset.vck in m) cb.checked = m[cb.dataset.vck]; }); });
         if (Math.abs(window.scrollY - _scrollY) > 4) window.scrollTo(0, _scrollY);
+        // Tela "Finalizar relatório": continua aberta após salvar rascunho;
+        // fecha sozinha quando o rascunho foi concluído/encerrado.
+        if (_visitFocusId) {
+          const c = document.querySelector(`.visit-card[data-visit-id="${CSS.escape(String(_visitFocusId))}"]`);
+          if (c && !(_visitFocusDraft && c.classList.contains('visit-card--done'))) { c._vfScroll = _vfScroll; _openVisitFocus(_visitFocusId); }
+          else window._closeVisitFocus();
+        }
       };
       await _dedupAllVisits();
       const fClient = document.getElementById('visit-filter-client')?.value || '';
@@ -6095,8 +6142,12 @@ ${printScript}
             ${(!photos.length && concl) ? '<div class="visit-empty">Sem fotos.</div>' : ''}
           </div>` : '';
         return `
-        <div class="visit-card${concl ? ' visit-card--done' : ''}">
-          <div class="visit-head" onclick="const b=document.getElementById('${bid}');b.hidden=!b.hidden;this.querySelector('.v-arr').textContent=b.hidden?'▶':'▼'">
+        <div class="visit-card${concl ? ' visit-card--done' : ''}" data-visit-id="${v.id}">
+          <div class="vf-bar">
+            <button type="button" class="vf-back" onclick="window._closeVisitFocus()">← Voltar</button>
+            <span class="vf-title">${concl ? 'Relatório da visita' : 'Finalizar relatório'}</span>
+          </div>
+          <div class="visit-head" onclick="window._visitHeadTap('${v.id}', this)">
             <span class="vh-ico">${concl ? '🟢' : '📋'}</span>
             <div class="vh-main">
               <div class="vh-name">${escHtml(cName(v.client_id))}</div>
