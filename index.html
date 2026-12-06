@@ -432,92 +432,103 @@
       <main>
         <!-- ===== TELA HOME ===== -->
         <section id="screen-home" class="screen">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
-            <div>
-              <h2 id="home-greeting" style="font-size:1.15rem;font-weight:800;margin:0;color:var(--text)">Olá! 👋</h2>
-              <p id="home-date" style="color:var(--muted);font-size:0.82rem;margin:2px 0 0"></p>
+          <div class="home-top" id="home-top">
+            <div class="home-greet">
+              <div class="home-greet-text">
+                <h2 id="home-greeting" class="home-greeting">Olá! 👋</h2>
+                <p id="home-date" class="home-date"></p>
+              </div>
+              <button id="btn-force-sw-update-home" class="home-sw-btn" title="Atualizar versão do app" aria-label="Atualizar versão do app">⬆️</button>
             </div>
-            <div style="display:flex;align-items:center;gap:0.5rem">
-              <button id="btn-force-sw-update-home" title="Atualizar versão do app" style="background:none;border:1px solid var(--border);border-radius:8px;padding:0.3rem 0.55rem;font-size:1rem;cursor:pointer;color:var(--muted);line-height:1">⬆️</button>
-              <span style="font-size:1.8rem">🏠</span>
-            </div>
-          </div>
 
-          <!-- Filtro mês/ano -->
-          <div style="display:flex;align-items:center;gap:0.6rem;background:var(--card-bg,#fff);border:1px solid var(--border);border-radius:10px;padding:0.45rem 0.75rem;margin-bottom:0.85rem;box-shadow:0 1px 3px rgba(0,0,0,.06)">
-            <span style="font-size:1rem;flex-shrink:0">📅</span>
-            <input type="month" id="home-filter-month"
-              style="border:none;outline:none;background:transparent;font-size:0.92rem;font-weight:700;color:var(--text);flex:1;min-width:0;padding:0;cursor:pointer"
-              onchange="window._reloadHomeKpis()">
-            <button id="home-filter-today-btn" onclick="window._reloadHomeKpis('today')"
-              style="display:none;font-size:0.72rem;background:var(--primary,#0ea5e9);color:#fff;border:none;border-radius:6px;padding:3px 9px;cursor:pointer;white-space:nowrap;font-weight:600;flex-shrink:0">
-              Mês atual
+            <!-- Ação principal: abre o mesmo fluxo do Registrar (screen-form) -->
+            <button type="button" id="home-register-btn" class="home-register" hidden>
+              <span class="home-register-text">
+                <span class="home-register-title">Registrar lavagem</span>
+                <span class="home-register-sub">Cliente, data e produção do mês</span>
+              </span>
+              <span class="home-register-plus" aria-hidden="true">+</span>
             </button>
-          </div>
 
-          <!-- KPIs -->
-          <div class="home-kpis">
-            <div class="home-kpi">
-              <div class="home-kpi-value" id="home-kg-mes">—</div>
-              <div class="home-kpi-label" id="home-kg-mes-label">kg este mês</div>
-              <div class="home-kpi-delta" id="home-kg-delta"></div>
+            <!-- Filtro mês/ano -->
+            <div class="home-month">
+              <span class="home-month-icon" aria-hidden="true">📅</span>
+              <input type="month" id="home-filter-month" aria-label="Mês dos indicadores"
+                onchange="window._reloadHomeKpis()">
+              <button id="home-filter-today-btn" onclick="window._reloadHomeKpis('today')" style="display:none">
+                Mês atual
+              </button>
             </div>
-            <div class="home-kpi">
-              <div class="home-kpi-value" id="home-records-mes">—</div>
-              <div class="home-kpi-label" id="home-records-label">registros</div>
-              <div class="home-kpi-delta" id="home-records-delta"></div>
-            </div>
-            <div class="home-kpi" id="home-kpi-pending" style="display:none">
-              <div class="home-kpi-value" id="home-pending-count" style="color:#ef4444">0</div>
-              <div class="home-kpi-label">📋 aprovar</div>
-            </div>
-            <div class="home-kpi">
-              <div class="home-kpi-value" id="home-clients-count">—</div>
-              <div class="home-kpi-label">clientes</div>
+
+            <!-- KPIs -->
+            <div class="home-kpis">
+              <div class="home-kpi">
+                <div class="home-kpi-value" id="home-kg-mes">—</div>
+                <div class="home-kpi-label" id="home-kg-mes-label">kg este mês</div>
+                <div class="home-kpi-delta" id="home-kg-delta"></div>
+              </div>
+              <div class="home-kpi">
+                <div class="home-kpi-value" id="home-records-mes">—</div>
+                <div class="home-kpi-label" id="home-records-label">registros</div>
+                <div class="home-kpi-delta" id="home-records-delta"></div>
+              </div>
+              <div class="home-kpi" id="home-kpi-pending" style="display:none">
+                <div class="home-kpi-value" id="home-pending-count" style="color:#ef4444">0</div>
+                <div class="home-kpi-label">📋 aprovar</div>
+              </div>
+              <div class="home-kpi">
+                <div class="home-kpi-value" id="home-clients-count">—</div>
+                <div class="home-kpi-label">clientes</div>
+              </div>
             </div>
           </div>
 
           <!-- Atalhos de navegação (gerado dinamicamente por permissão) -->
           <div id="home-shortcuts" class="home-actions"></div>
 
+          <div class="home-alerts">
           <!-- Card de vistorias pendentes -->
-          <div id="home-equip-card" style="display:none;margin-bottom:1rem"></div>
+          <div id="home-equip-card" style="display:none"></div>
 
           <!-- Card de agendamentos próximos -->
-          <div id="home-agendamentos-card" style="display:none;margin-bottom:1rem"></div>
+          <div id="home-agendamentos-card" style="display:none"></div>
 
           <!-- Relatórios de visita em aberto -->
-          <div id="home-visits-open" style="display:none;margin-bottom:1rem"></div>
+          <div id="home-visits-open" style="display:none"></div>
 
           <!-- Widget: clientes sem relatório -->
-          <div id="home-alerts-widget" style="display:none;margin-bottom:1rem">
-            <div class="card" style="border-left:4px solid #f59e0b;background:#fffbeb;cursor:pointer;padding:0.75rem 1rem" onclick="show('screen-alerts');renderAlertsScreen()">
+          <div id="home-alerts-widget" style="display:none">
+            <div class="card home-alert-card" style="border-left:4px solid #f59e0b;background:#fffbeb;cursor:pointer" onclick="show('screen-alerts');renderAlertsScreen()">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem">
                 <div>
-                  <div style="font-weight:700;color:#92400e;font-size:0.92rem">⚠️ <span id="home-alerts-count">0</span> cliente(s) sem relatório</div>
-                  <div style="font-size:0.78rem;color:#b45309;margin-top:2px">Há mais de <span id="home-alerts-days">60</span> dias — toque para ver</div>
+                  <div style="font-weight:700;color:#92400e;font-size:0.86rem">⚠️ <span id="home-alerts-count">0</span> cliente(s) sem relatório</div>
+                  <div style="font-size:0.75rem;color:#b45309;margin-top:1px">Há mais de <span id="home-alerts-days">60</span> dias — toque para ver</div>
                 </div>
-                <span style="font-size:1.4rem;color:#d97706">›</span>
+                <span style="font-size:1.2rem;color:#d97706">›</span>
               </div>
             </div>
           </div>
 
+          </div>
+
+          <div class="home-lists">
           <!-- Últimos registros -->
-          <div class="card">
-            <h3 id="home-title-records" style="font-size:0.88rem;font-weight:700;margin:0 0 0.65rem;color:var(--text)">📋 Registros do mês</h3>
+          <div class="card home-list-card" id="home-records-card">
+            <h3 id="home-title-records" class="home-list-title">📋 Registros do mês</h3>
             <div id="home-recent-records"></div>
           </div>
 
           <!-- Últimas leituras de vazão -->
-          <div class="card" id="home-recent-vazao-card" style="display:none">
-            <h3 id="home-title-vazao" style="font-size:0.88rem;font-weight:700;margin:0 0 0.65rem;color:var(--text)">💧 Vazão do mês</h3>
+          <div class="card home-list-card" id="home-recent-vazao-card" style="display:none">
+            <h3 id="home-title-vazao" class="home-list-title">💧 Vazão do mês</h3>
             <div id="home-recent-vazao"></div>
           </div>
 
           <!-- Últimas notas do histórico -->
-          <div class="card" id="home-recent-notes-card" style="display:none">
-            <h3 id="home-title-notes" style="font-size:0.88rem;font-weight:700;margin:0 0 0.65rem;color:var(--text)">📋 Histórico do mês</h3>
+          <div class="card home-list-card" id="home-recent-notes-card" style="display:none">
+            <h3 id="home-title-notes" class="home-list-title">📋 Histórico do mês</h3>
             <div id="home-recent-notes"></div>
+          </div>
           </div>
         </section>
 

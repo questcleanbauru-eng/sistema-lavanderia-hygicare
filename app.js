@@ -7970,9 +7970,22 @@ ${opSections}
           if (!allowed) return true;
           return allowed.has(item.perm);
         });
-        shortcutsEl.innerHTML = visible.map(item =>
+        // Ação principal "Registrar lavagem" — mesma regra de permissão e mesmo fluxo do atalho de Registrar
+        const registerItem = visible.find(v => v.screen === 'screen-form');
+        const registerBtn  = document.getElementById('home-register-btn');
+        if (registerBtn) {
+          registerBtn.hidden = !registerItem;
+          document.getElementById('home-top')?.classList.toggle('no-register', !registerItem);
+          if (!registerBtn.dataset.bound) {
+            registerBtn.dataset.bound = '1';
+            registerBtn.addEventListener('click', async () => { show('screen-form'); await _initFormScreen(); });
+          }
+        }
+        // Registrar já está em destaque no topo — não duplica na grade de atalhos
+        const gridItems = registerItem && registerBtn ? visible.filter(v => v !== registerItem) : visible;
+        shortcutsEl.innerHTML = gridItems.map(item =>
           `<button class="home-action-btn" data-screen="${item.screen}"${item.screen === 'screen-client-notes' ? ' style="position:relative"' : ''}>
-            <span style="font-size:1.6rem;line-height:1;position:relative">${item.icon}${item.screen === 'screen-client-notes' ? '<span id="home-visits-badge" style="display:none;position:absolute;top:-4px;right:-8px;background:#f59e0b;color:#fff;font-size:0.55rem;font-weight:700;border-radius:10px;padding:1px 4px;line-height:1.4;min-width:14px;text-align:center"></span>' : ''}</span>
+            <span class="home-action-icon">${item.icon}${item.screen === 'screen-client-notes' ? '<span id="home-visits-badge" style="display:none;position:absolute;top:-4px;right:-8px;background:#f59e0b;color:#fff;font-size:0.55rem;font-weight:700;border-radius:10px;padding:1px 4px;line-height:1.4;min-width:14px;text-align:center"></span>' : ''}</span>
             <span>${item.label}</span>
           </button>`
         ).join('');
@@ -8001,7 +8014,7 @@ ${opSections}
         novBtn.className = 'home-action-btn';
         novBtn.id = 'home-novidades-btn';
         novBtn.style.position = 'relative';
-        novBtn.innerHTML = `<span style="font-size:1.6rem;line-height:1;position:relative">🔔<span id="home-nov-badge" style="display:none;position:absolute;top:-4px;right:-6px;background:#ef4444;color:#fff;font-size:0.55rem;font-weight:700;border-radius:10px;padding:1px 4px;line-height:1.4;min-width:14px;text-align:center"></span></span><span>Novidades</span>`;
+        novBtn.innerHTML = `<span class="home-action-icon">🔔<span id="home-nov-badge" style="display:none;position:absolute;top:-4px;right:-6px;background:#ef4444;color:#fff;font-size:0.55rem;font-weight:700;border-radius:10px;padding:1px 4px;line-height:1.4;min-width:14px;text-align:center"></span></span><span>Novidades</span>`;
         shortcutsEl.appendChild(novBtn);
         novBtn.addEventListener('click', showNovidades);
 
@@ -8031,7 +8044,7 @@ ${opSections}
               const _sd = String(a.note.scheduled_date || '').substring(0, 10).split('-').map(Number);
               const _dtObj = _sd[0] && _sd[1] && _sd[2] ? new Date(_sd[0], _sd[1] - 1, _sd[2]) : null;
               const dt = _dtObj ? _dtObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
-              return `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0;border-bottom:1px solid var(--border);font-size:0.82rem">
+              return `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.2rem 0;border-bottom:1px solid var(--border);font-size:0.8rem">
                 <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
                   <strong>${a.client.name}</strong>${a.note.note ? ' · ' + a.note.note.slice(0, 40) : ''}
                 </span>
@@ -8039,9 +8052,9 @@ ${opSections}
               </div>`;
             }).join('');
             agCard.style.display = '';
-            agCard.innerHTML = `<div class="card" style="border-left:4px solid #2563eb;background:var(--card-bg);cursor:pointer;padding:0.75rem 1rem" onclick="show('screen-alerts');renderAlertsScreen()">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem">
-                <div style="font-weight:700;color:#1e40af;font-size:0.92rem">📅 ${upcoming.length} agendamento${upcoming.length > 1 ? 's' : ''} próximo${upcoming.length > 1 ? 's' : ''}</div>
+            agCard.innerHTML = `<div class="card home-alert-card" style="border-left:4px solid #2563eb;background:var(--card-bg);cursor:pointer" onclick="show('screen-alerts');renderAlertsScreen()">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.2rem">
+                <div style="font-weight:700;color:#1e40af;font-size:0.86rem">📅 ${upcoming.length} agendamento${upcoming.length > 1 ? 's' : ''} próximo${upcoming.length > 1 ? 's' : ''}</div>
                 <span style="font-size:1.1rem;color:#2563eb">›</span>
               </div>
               ${rows}
@@ -8068,19 +8081,19 @@ ${opSections}
             const today = _todayYMD();
             const rows = drafts.slice(0, 6).map(v => {
               const old = String(v.date).slice(0,10) < today;
-              return `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0;border-bottom:1px solid var(--border);font-size:0.82rem">
+              return `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.2rem 0;border-bottom:1px solid var(--border);font-size:0.8rem">
                 <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><strong>${escHtml(cNm(v.client_id))}</strong></span>
                 <span style="flex-shrink:0;font-size:0.75rem;color:${old ? '#dc2626' : 'var(--muted)'};font-weight:${old ? '700' : '400'}">${fmtDate(v.date)}</span>
               </div>`;
             }).join('');
             vOpenCard.style.display = '';
-            vOpenCard.innerHTML = `<div class="card" style="border-left:4px solid #f59e0b;background:#fffbeb;cursor:pointer;padding:0.75rem 1rem" onclick="show('screen-client-notes');initClientNotesScreen()">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.4rem">
-                <div style="font-weight:700;color:#92400e;font-size:0.92rem">📋 ${drafts.length} relatório(s) de visita em aberto</div>
+            vOpenCard.innerHTML = `<div class="card home-alert-card" style="border-left:4px solid #f59e0b;background:#fffbeb;cursor:pointer" onclick="show('screen-client-notes');initClientNotesScreen()">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.2rem">
+                <div style="font-weight:700;color:#92400e;font-size:0.86rem">📋 ${drafts.length} relatório(s) de visita em aberto</div>
                 <span style="font-size:1.1rem;color:#d97706">›</span>
               </div>
               ${rows}
-              <div style="font-size:0.75rem;color:#b45309;margin-top:0.35rem">Toque para revisar e concluir</div>
+              <div style="font-size:0.74rem;color:#b45309;margin-top:0.2rem">Toque para revisar e concluir</div>
             </div>`;
           } else {
             vOpenCard.style.display = 'none';
@@ -8130,12 +8143,15 @@ ${opSections}
       const prevYm   = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
       const prevMonth = records.filter(r => (r.date_start || '').startsWith(prevYm));
       const prevKg    = prevMonth.reduce((s, r) => s + parseFloat(r.total || 0), 0);
+      // Mês selecionado ainda não terminou → comparação é parcial (só rótulo; cálculo inalterado)
+      const _homePartial = ym >= currentYm;
       function _homeDelta(curr, prev) {
         if (prev === 0 && curr === 0) return '';
         if (prev === 0) return '<span style="color:#16a34a;font-size:0.7rem;font-weight:600">✦ novo</span>';
         const pct = (curr - prev) / prev * 100;
         const col = pct >= 0 ? '#16a34a' : '#dc2626';
-        return `<span style="color:${col};font-size:0.7rem;font-weight:600">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(0)}% vs mês ant.</span>`;
+        const partial = _homePartial ? '<span class="home-kpi-partial">mês parcial</span>' : '';
+        return `<span style="color:${col};font-size:0.7rem;font-weight:600">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(0)}% vs mês ant.</span>${partial}`;
       }
       const kgDeltaEl  = document.getElementById('home-kg-delta');
       const recDeltaEl = document.getElementById('home-records-delta');
@@ -8176,14 +8192,10 @@ ${opSections}
         recentEl.innerHTML = groups.map(g => {
           const c = clients.find(cl => Number(cl.id) === g.clientId);
           return `
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)">
-              <div style="min-width:0">
-                <div style="font-size:0.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c?.name || '—'}</div>
-                <div style="font-size:0.73rem;color:var(--muted)">${g.count} registro${g.count > 1 ? 's' : ''}</div>
-              </div>
-              <div style="text-align:right;flex-shrink:0;margin-left:0.75rem">
-                <div style="font-size:0.9rem;font-weight:700;color:var(--primary)">${Math.round(g.total).toLocaleString('pt-BR')} kg</div>
-              </div>
+            <div class="home-prod-row">
+              <span class="home-prod-name">${c?.name || '—'}</span>
+              <span class="home-prod-count">${g.count} registro${g.count > 1 ? 's' : ''}</span>
+              <span class="home-prod-kg">${Math.round(g.total).toLocaleString('pt-BR')} kg</span>
             </div>`;
         }).join('');
       }
@@ -8208,7 +8220,7 @@ ${opSections}
           const vSorted = Object.values(vg).sort((a,b) => b.date.localeCompare(a.date)).slice(0, 5);
           vazaoEl.innerHTML = vSorted.map(g => {
             const c = clients.find(cl => String(cl.id) === String(g.clientId));
-            return `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border)">
+            return `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid var(--border)">
               <div>
                 <div style="font-size:0.88rem;font-weight:600">${c?.name || '—'}</div>
                 <div style="font-size:0.73rem;color:var(--muted)">${fmtDate(g.date)} · ${g.count} leitura${g.count>1?'s':''}</div>
@@ -8238,7 +8250,7 @@ ${opSections}
             const c = clients.find(cl => String(cl.id) === String(n.client_id));
             const d = (n.date || n.created_at || '').slice(0,10);
             const preview = (n.text || n.note || n.content || '').slice(0, 60);
-            return `<div style="padding:0.5rem 0;border-bottom:1px solid var(--border)">
+            return `<div style="padding:0.35rem 0;border-bottom:1px solid var(--border)">
               <div style="display:flex;justify-content:space-between;align-items:baseline">
                 <div style="font-size:0.88rem;font-weight:600">${c?.name || '—'}</div>
                 <div style="font-size:0.72rem;color:var(--muted);flex-shrink:0;margin-left:0.5rem">${fmtDate(d)}</div>
@@ -13963,10 +13975,10 @@ ${inactiveSec}
     card.style.display = '';
     card.innerHTML = `
       <div style="background:${bgColor};border:1px solid ${borderColor};border-left:4px solid ${borderColor};
-        border-radius:12px;padding:0.85rem 1rem;cursor:pointer"
+        border-radius:var(--radius-sm);padding:0.55rem 0.8rem;cursor:pointer"
         onclick="show('screen-equipment');initEquipmentScreen()">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.35rem">
-          <div style="font-weight:700;color:${color};font-size:0.88rem">${icon} ${label}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.15rem">
+          <div style="font-weight:700;color:${color};font-size:0.86rem">${icon} ${label}</div>
           <span style="font-size:1rem;color:${color}">›</span>
         </div>
         <div style="font-size:0.78rem;color:${isUrgent?'#b91c1c':'#92400e'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${names}</div>
