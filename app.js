@@ -84,6 +84,108 @@ function _isIOSDevice() {
 function _isStandaloneApp() {
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
+// ---------- RELATÓRIOS NO APP INSTALADO (iPhone / Android) ----------
+// No app instalado na tela inicial, window.open('') (janela em branco onde os
+// relatórios são escritos) não aparece — nada abria ao tocar em PDF. Aqui as
+// janelas em branco viram uma tela dentro do app, com um botão que gera o
+// arquivo PDF e abre o "Compartilhar" do celular (Salvar em Arquivos, Imprimir,
+// WhatsApp). No computador / navegador nada muda.
+const HTML2PDF_URL = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';
+function _inAppReportWindow() {
+  document.getElementById('_report-inapp')?.remove();
+  const wrap = document.createElement('div');
+  wrap.id = '_report-inapp';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#fff;display:flex;flex-direction:column';
+  wrap.innerHTML = `
+    <div style="display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#0f172a;flex-shrink:0">
+      <button type="button" data-r="close" style="min-height:44px;padding:0 14px;border:none;border-radius:8px;background:#374151;color:#fff;font-weight:700;font-size:14px;cursor:pointer">← Voltar</button>
+      <button type="button" data-r="pdf" disabled style="flex:1;min-height:44px;padding:0 10px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-weight:700;font-size:14px;cursor:pointer;opacity:.6">⏳ Preparando PDF…</button>
+      <button type="button" data-r="print" title="Imprimir" aria-label="Imprimir" style="min-height:44px;min-width:44px;border:none;border-radius:8px;background:#1e293b;color:#fff;font-size:18px;cursor:pointer">🖨️</button>
+    </div>
+    <iframe title="Relatório" style="flex:1;width:100%;border:none;background:#fff"></iframe>`;
+  document.body.appendChild(wrap);
+  const frame = wrap.querySelector('iframe');
+  const btnPdf = wrap.querySelector('[data-r="pdf"]');
+  let buf = '', timer = null, pdfFile = null, gen = 0;
+  const fake = {
+    closed: false,
+    focus() {}, blur() {},
+    close() { fake.closed = true; wrap.remove(); },
+    print() { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) {} },
+    document: {
+      open()  { buf = ''; },
+      write(h) { buf += h; clearTimeout(timer); timer = setTimeout(render, 30); },
+      writeln(h) { fake.document.write(h + '\n'); },
+      close() { clearTimeout(timer); render(); },
+    },
+  };
+  function render() {
+    // a barra interna do relatório (Fechar / Salvar PDF) não funciona dentro do app
+    const html = buf.replace(/<\/head>/i, '<style>.abar,.action-bar{display:none!important}</style></head>');
+    frame.srcdoc = html;
+    pdfFile = null;
+    const my = ++gen;
+    btnPdf.disabled = true; btnPdf.style.opacity = '.6'; btnPdf.textContent = '⏳ Preparando PDF…';
+    frame.onload = () => {
+      if (my !== gen) return;
+      const title = (frame.contentDocument?.title || 'Relatorio').replace(/[\\/:*?"<>|]+/g, '-').trim();
+      if (/Gerando/i.test(frame.contentDocument?.body?.innerText || '') && buf.length < 600) return; // ainda é a tela de "Gerando…"
+      setTimeout(() => _buildPdf(my, title), 1200); // dá tempo dos gráficos desenharem
+    };
+  }
+  async function _buildPdf(my, title) {
+    try {
+      const w = frame.contentWindow, d = frame.contentDocument;
+      if (!w.html2pdf) await new Promise((res, rej) => {
+        const sc = d.createElement('script'); sc.src = HTML2PDF_URL; sc.onload = res; sc.onerror = () => rej(new Error('html2pdf'));
+        d.head.appendChild(sc);
+      });
+      // opções criadas dentro do iframe (arrays de outra "janela" não passam no Array.isArray do html2pdf)
+      const opt = w.JSON.parse(JSON.stringify({
+        margin: [5, 5, 5, 5],
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, useCORS: true, windowWidth: 760, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.sec', '.photoblock', '.sigs', '.pump-block', '.mach-block', '.client-block', '.op-block', '.rpt-footer'] },
+      }));
+      const blob = await w.html2pdf().set(opt).from(d.body).outputPdf('blob');
+      if (my !== gen || fake.closed) return;
+      pdfFile = new File([blob], title + '.pdf', { type: 'application/pdf' });
+      btnPdf.disabled = false; btnPdf.style.opacity = '1'; btnPdf.textContent = '📄 Salvar / Compartilhar PDF';
+    } catch (e) {
+      console.warn('[relatório] PDF não gerado, usando impressão:', e);
+      if (my !== gen || fake.closed) return;
+      btnPdf.disabled = false; btnPdf.style.opacity = '1'; btnPdf.textContent = '🖨️ Imprimir / Salvar PDF';
+      pdfFile = null;
+    }
+  }
+  wrap.querySelector('[data-r="close"]').onclick = () => fake.close();
+  wrap.querySelector('[data-r="print"]').onclick = () => fake.print();
+  btnPdf.onclick = async () => {
+    if (!pdfFile) return fake.print();
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        await navigator.share({ files: [pdfFile], title: pdfFile.name.replace(/\.pdf$/, '') });
+        return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    // sem "Compartilhar" de arquivos: baixa o PDF
+    const url = URL.createObjectURL(pdfFile);
+    const a = document.createElement('a'); a.href = url; a.download = pdfFile.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+  return fake;
+}
+(function _patchOpenForInstalledApp() {
+  if (!_isStandaloneApp()) return;
+  const _open = window.open.bind(window);
+  window.open = function(url, target, features) {
+    if (!url || url === 'about:blank') return _inAppReportWindow();
+    return _open(url, target, features);
+  };
+})();
+
 function _pushApiSupported() {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
