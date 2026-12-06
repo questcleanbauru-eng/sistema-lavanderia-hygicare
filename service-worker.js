@@ -1,4 +1,4 @@
-const CACHE = 'lavanderia-cache-v477';
+const CACHE = 'lavanderia-cache-v478';
 const ASSETS = [
   '/',
   '/index.html',
