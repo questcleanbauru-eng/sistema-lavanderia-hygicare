@@ -114,7 +114,7 @@
             </div>
             <div class="form-field">
               <label>🔢 PIN (4 dígitos)</label>
-              <input id="user-pin" name="pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Opcional — login rápido" autocomplete="off" />
+              <input id="user-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Opcional — login rápido" autocomplete="off" />
             </div>
           </div>
           <div class="form-row">
@@ -379,7 +379,7 @@
             <img id="header-logo-img" class="brand-icon" src="/icon-192.png" alt="Hygicare" style="height:32px;width:32px;border-radius:7px;object-fit:contain;flex-shrink:0">
             <div>
               <h1>Hygicare Lavanderia</h1>
-              <small id="header-subtitle">Sistema de Gestao</small>
+              <small id="header-subtitle">Sistema de Gestão</small>
               <div class="header-sync" id="header-sync-status">
                 <span class="sync-dot" id="sync-dot"></span>
                 <span id="sync-label">verificando...</span>
@@ -393,7 +393,7 @@
               <button id="btn-force-sw-update" class="hdr-btn hdr-btn-ghost" title="Atualizar versão do app" style="padding:0.35rem 0.55rem;font-size:1rem">⬆️</button>
             </div>
             <button id="btn-novidades" class="hdr-btn hdr-btn-ghost" title="Novidades" style="position:relative;font-size:1.1rem;padding:0.35rem 0.6rem">🔔<span id="novidades-dot" style="display:none;position:absolute;top:4px;right:4px;width:8px;height:8px;background:#ef4444;border-radius:50%;border:1.5px solid #fff"></span></button>
-            <span id="user-name" class="user-chip"></span>
+            <span id="header-user-name" class="user-chip"></span>
             <button id="btn-header-menu" class="hdr-btn hdr-btn-ghost hdr-mobile-menu" title="Menu">☰</button>
             <button id="btn-logout" class="hdr-btn hdr-btn-ghost">Sair 👋</button>
           </div>
@@ -401,9 +401,9 @@
         <nav>
           <button class="nav-btn" id="nav-home" aria-label="Ir para Início">🏠 Início</button>
           <button class="nav-btn" id="nav-clients" aria-label="Ir para Clientes">👥 Clientes</button>
-          <button class="nav-btn" id="nav-machines" aria-label="Ir para Máquinas">⚙️ Maquinas</button>
+          <button class="nav-btn" id="nav-machines" aria-label="Ir para Máquinas">⚙️ Máquinas</button>
           <button class="nav-btn" id="nav-processes">📋 Processos</button>
-          <button class="nav-btn" id="nav-charts">📊 Graficos</button>
+          <button class="nav-btn" id="nav-charts">📊 Gráficos</button>
           <button class="nav-btn" id="nav-vazao">💧 Vazão</button>
           <button class="nav-btn" id="nav-recipes">📝 Receitas<span id="recipe-pending-badge" class="nav-badge hidden">0</span></button>
           <button class="nav-btn" id="nav-client-notes">📋 Visitas</button>
@@ -411,7 +411,7 @@
           <button class="nav-btn" id="nav-reports">📄 Emitir Relatório<span id="nav-reports-new-badge" class="nav-badge hidden">0</span></button>
           <button class="nav-btn" id="nav-form">📝 Gerar Relatório</button>
           <button class="nav-btn" id="nav-alerts">🔔 Avisos<span id="nav-alerts-badge" class="nav-badge hidden">0</span></button>
-          <button class="nav-btn admin-only hidden" id="nav-users">👤 Usuarios</button>
+          <button class="nav-btn admin-only hidden" id="nav-users">👤 Usuários</button>
           <button class="nav-btn admin-only hidden" id="nav-financeiro">💰 Financeiro</button>
           <button class="nav-btn admin-only hidden" id="nav-admin">🛠️ Admin</button>
         </nav>
@@ -537,7 +537,7 @@
           <div class="screen-header">
             <div class="screen-title"><h2>🔔 Avisos</h2><span class="count-badge" id="alerts-count-badge" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a">0</span></div>
           </div>
-          <div id="alerts-config-row" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:0.65rem 1rem;margin-bottom:0.85rem;font-size:0.85rem;color:var(--muted)">
+          <div id="alerts-config-row" class="screen-sub">
             Clientes sem relatório há mais de <strong id="alerts-days-display" style="color:var(--text)">60</strong> dias
           </div>
 
@@ -573,11 +573,11 @@
             <form id="form-client">
               <input type="hidden" id="edit-client-id" />
               <div class="form-row">
-                <div class="form-field"><label>Nome *</label><input name="name" placeholder="Ex: Hospital Sao Lucas" required /></div>
-                <div class="form-field"><label>Cidade *</label><input name="city" placeholder="Ex: Sao Paulo" required /></div>
+                <div class="form-field"><label>Nome *</label><input name="name" placeholder="Ex: Hospital São Lucas" required /></div>
+                <div class="form-field"><label>Cidade *</label><input name="city" placeholder="Ex: São Paulo" required /></div>
               </div>
               <div class="form-row">
-                <div class="form-field"><label>Vendedor Responsavel</label><select id="client-seller-select" name="seller"><option value="">-- Selecione --</option></select></div>
+                <div class="form-field"><label>Vendedor Responsável</label><select id="client-seller-select" name="seller"><option value="">-- Selecione --</option></select></div>
                 <div class="form-field"><label>E-mail do Cliente</label><input name="email_client" placeholder="cliente@email.com" type="email" /></div>
               </div>
               <div class="form-row">
@@ -590,8 +590,8 @@
               <div class="form-row">
                 <div class="form-field form-checks">
                   <label class="check-label"><input type="checkbox" name="active" checked /> ✅ Cliente ativo</label>
-                  <label class="check-label"><input type="checkbox" name="send_client" /> Enviar relatorio ao cliente</label>
-                  <label class="check-label"><input type="checkbox" name="send_seller" /> Enviar relatorio ao vendedor</label>
+                  <label class="check-label"><input type="checkbox" name="send_client" /> Enviar relatório ao cliente</label>
+                  <label class="check-label"><input type="checkbox" name="send_seller" /> Enviar relatório ao vendedor</label>
                   <label class="check-label"><input type="checkbox" name="vazao_only" /> 💧 Apenas Vazão (sem alertas de relatório)</label>
                   <label class="check-label"><input type="checkbox" name="no_reports" /> 🚫 Não emite relatório nem vazão (ativo, sem alertas)</label>
                 </div>
@@ -611,11 +611,11 @@
         </section>
         <section id="screen-machines" class="screen hidden">
           <div class="screen-header">
-            <div class="screen-title"><h2>⚙️ Maquinas</h2><span class="count-badge" id="machines-count">0</span></div>
-            <button id="btn-new-machine" class="btn-primary">+ Nova Maquina</button>
+            <div class="screen-title"><h2>⚙️ Máquinas</h2><span class="count-badge" id="machines-count">0</span></div>
+            <button id="btn-new-machine" class="btn-primary">+ Nova Máquina</button>
           </div>
           <div id="form-machine-card" class="form-panel hidden">
-            <div class="form-panel-hdr"><h3 id="form-machine-title">Nova Maquina</h3><button class="btn-close" id="btn-close-machine">X</button></div>
+            <div class="form-panel-hdr"><h3 id="form-machine-title">Nova Máquina</h3><button class="btn-close" id="btn-close-machine">X</button></div>
             <form id="form-machine">
               <input type="hidden" id="edit-machine-id" />
               <div class="form-row" style="grid-template-columns:1fr;margin-bottom:0.75rem">
@@ -671,7 +671,7 @@
           </div>
           <div id="processes-list-cad" class="items-list"></div>
         </section>
-        <section id="screen-form" class="screen hidden">
+        <section id="screen-form" class="screen hidden screen-narrow">
           <div class="screen-header"><div class="screen-title"><h2 id="screen-form-title">📝 Gerar Relatório</h2></div></div>
           <div id="edit-mode-banner" style="display:none;background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:0.65rem 1rem;margin:0 0 0.75rem;font-size:0.88rem;color:#92400e;font-weight:600"></div>
           <div class="card prod-setup">
@@ -703,8 +703,8 @@
           <div class="screen-header">
             <div class="screen-title"><h2>📊 Gráficos</h2></div>
           </div>
-          <p style="font-size:0.78rem;color:var(--muted);margin:-0.25rem 0 0.75rem;display:flex;align-items:center;gap:0.3rem">
-            <span>ℹ️</span> Os dados consideram a <strong>Data de Início</strong> de cada registro para agrupamento mensal.
+          <p class="screen-sub">
+            ℹ️ Os dados consideram a <strong>Data de Início</strong> de cada registro para agrupamento mensal.
           </p>
 
           <!-- KPIs resumo -->
@@ -983,6 +983,17 @@
             <div class="screen-title"><h2>🛠️ Painel Administrativo</h2></div>
           </div>
 
+          <div class="quick-filters admin-tabs" id="admin-tabs" role="tablist" aria-label="Seções do painel">
+            <button type="button" class="qf-btn active" data-admin-tab="geral" onclick="window._adminTab('geral')">Geral</button>
+            <button type="button" class="qf-btn" data-admin-tab="sync" onclick="window._adminTab('sync')">Sincronização</button>
+            <button type="button" class="qf-btn" data-admin-tab="emails" onclick="window._adminTab('emails')">E-mails</button>
+            <button type="button" class="qf-btn" data-admin-tab="push" onclick="window._adminTab('push')">Notificações push</button>
+            <button type="button" class="qf-btn" data-admin-tab="rel" onclick="window._adminTab('rel')">Relatórios e visitas</button>
+            <button type="button" class="qf-btn" data-admin-tab="all" onclick="window._adminTab('all')">Tudo</button>
+          </div>
+
+          <div class="admin-group" data-admin-group="geral">
+          <h3 class="admin-group-title">Geral</h3>
           <!-- NOTIFICAÇÕES PUSH -->
           <div class="card" id="admin-notif-card" style="margin-bottom:1.2rem">
             <h3 style="margin:0 0 0.5rem;font-size:1rem">🔔 Notificações</h3>
@@ -1015,6 +1026,10 @@
             <div id="maint-status" style="margin-top:0.6rem;font-size:0.8rem;color:#64748b"></div>
           </div>
 
+          </div>
+
+          <div class="admin-group" data-admin-group="sync" hidden>
+          <h3 class="admin-group-title">Sincronização</h3>
           <div class="card" style="margin-bottom:1.2rem">
             <h3 style="margin:0 0 1.2rem;font-size:1.05rem;color:#1e40af">🔗 Google Apps Script</h3>
 
@@ -1049,8 +1064,8 @@
 
             <!-- LINKS -->
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <a href="https://script.google.com" target="_blank" class="btn-secondary" style="text-decoration:none;padding:10px 16px;border-radius:8px;font-size:0.85rem;text-align:center">�️ Painel Apps Script</a>
-              <a href="https://docs.google.com/spreadsheets/d/1t_Oo7CWfCqjGjGvSwNqFNS1M2YaCPOMt5aLiabOzMGU/edit" target="_blank" class="btn-primary" style="text-decoration:none;padding:10px 16px;border-radius:8px;font-size:0.85rem;text-align:center">� Abrir Planilha</a>
+              <a href="https://script.google.com" target="_blank" class="btn-secondary" style="text-decoration:none;padding:10px 16px;border-radius:8px;font-size:0.85rem;text-align:center">🛠️ Painel Apps Script</a>
+              <a href="https://docs.google.com/spreadsheets/d/1t_Oo7CWfCqjGjGvSwNqFNS1M2YaCPOMt5aLiabOzMGU/edit" target="_blank" class="btn-primary" style="text-decoration:none;padding:10px 16px;border-radius:8px;font-size:0.85rem;text-align:center">📊 Abrir Planilha</a>
             </div>
           </div>
 
@@ -1072,9 +1087,9 @@
             </div>
           </div>
 
-          <!-- Card Configuracoes -->
+          <!-- Card Configurações -->
           <div class="card" style="margin-top:1.2rem">
-            <h3 style="margin:0 0 1.2rem;font-size:1.05rem;color:#1e40af">⚙️ Configuracoes do Sistema</h3>
+            <h3 style="margin:0 0 1.2rem;font-size:1.05rem;color:#1e40af">⚙️ Configurações do Sistema</h3>
             <div class="form-row">
               <div class="form-field">
                 <label>🔗 URL do Google Apps Script</label>
@@ -1136,12 +1151,16 @@
             </div>
             <div class="form-row" style="margin-top:0.5rem">
               <div class="form-field">
-                <button id="btn-save-config" class="btn-primary" style="width:100%">💾 Salvar Configuracoes</button>
+                <button id="btn-save-config" class="btn-primary" style="width:100%">💾 Salvar Configurações</button>
               </div>
             </div>
             <p id="config-saved-msg" class="sync-time-info" style="margin-top:8px"></p>
           </div>
 
+          </div>
+
+          <div class="admin-group" data-admin-group="emails" hidden>
+          <h3 class="admin-group-title">E-mails</h3>
           <!-- Card E-mails Automáticos -->
           <div class="card" style="margin-top:1.2rem">
             <h3 style="margin:0 0 0.25rem;font-size:1.05rem;color:#1e40af">📧 E-mails Automáticos</h3>
@@ -1225,68 +1244,10 @@
             <p id="email-config-msg" class="sync-time-info" style="margin-top:8px"></p>
           </div>
 
-          <!-- Card Layout dos PDFs -->
-          <div class="card" style="margin-top:1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
-            <div>
-              <h3 style="margin:0 0 0.25rem;font-size:1.05rem;color:#1e40af">🎨 Layout dos Relatórios PDF</h3>
-              <p style="font-size:0.82rem;color:var(--muted);margin:0">Ajuste cor, logo, nome da empresa e rodapé dos PDFs — sincronizado com todos os usuários.</p>
-            </div>
-            <button class="btn-primary" style="font-size:0.88rem;white-space:nowrap" onclick="show('screen-pdf-config');initPdfConfigScreen()">⚙️ Configurar Layout</button>
           </div>
 
-          <!-- Card Tipos de Nota -->
-          <div class="card" style="margin-top:1.2rem">
-            <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none"
-                 onclick="(function(b,a){const o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'▶':'▼'})(document.getElementById('nt-body'),this.querySelector('.nt-arr'))">
-              <h3 style="margin:0;font-size:1.05rem;color:#1e40af">🗂️ Tipos de Nota (Histórico)</h3>
-              <span class="nt-arr" style="font-size:0.75rem;color:var(--muted);min-width:14px;text-align:right">▼</span>
-            </div>
-            <div id="nt-body">
-              <p style="font-size:0.82rem;color:var(--muted);margin:0.75rem 0 1rem">Personalize os tipos de nota usados no Histórico de Clientes. Alterações são salvas automaticamente na planilha.</p>
-              <div id="admin-note-types"></div>
-              <div style="margin-top:0.75rem">
-                <button id="btn-reset-note-types" class="btn-secondary" style="font-size:0.82rem">↺ Restaurar padrão</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card Checklist de Visita -->
-          <div class="card" style="margin-top:1.2rem">
-            <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none"
-                 onclick="(function(b,a){const o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'▶':'▼'})(document.getElementById('vck-body'),this.querySelector('.vck-arr'))">
-              <h3 style="margin:0;font-size:1.05rem;color:#1e40af">✅ Checklist de Visita</h3>
-              <span class="vck-arr" style="font-size:0.75rem;color:var(--muted);min-width:14px;text-align:right">▼</span>
-            </div>
-            <div id="vck-body">
-              <p style="font-size:0.82rem;color:var(--muted);margin:0.75rem 0 1rem">Itens que o técnico marca no relatório de visita. Alterações são salvas automaticamente na planilha.</p>
-              <div id="admin-visit-checklist"></div>
-              <div style="margin-top:0.75rem">
-                <button id="btn-reset-visit-checklist" class="btn-secondary" style="font-size:0.82rem">↺ Restaurar padrão</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card Cores dos Processos -->
-          <div class="card" style="margin-top:1.2rem">
-            <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none"
-                 onclick="(function(b,a){const o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'▶':'▼'})(document.getElementById('pca-body'),this.querySelector('.pca-arr'))">
-              <h3 style="margin:0;font-size:1.05rem;color:#1e40af">🎨 Cores dos Processos</h3>
-              <span class="pca-arr" style="font-size:0.75rem;color:var(--muted);min-width:14px;text-align:right">▼</span>
-            </div>
-            <div id="pca-body">
-              <p style="font-size:0.82rem;color:var(--muted);margin:0.75rem 0 0.6rem">Os grupos são <strong>por cliente</strong> — escolha um cliente, crie grupos, arraste processos pra dentro e defina uma cor. Afeta os gráficos do PDF e a soma do "Total Geral" só daquele cliente.</p>
-              <div class="form-field" style="margin-bottom:0.75rem;max-width:320px">
-                <label>👥 Cliente</label>
-                <select id="pca-client-select" class="form-input"><option value="">-- Selecione um cliente --</option></select>
-              </div>
-              <div id="admin-proc-colors"></div>
-              <div style="margin-top:0.75rem">
-                <button id="btn-reset-proc-colors" class="btn-secondary" style="font-size:0.82rem">↺ Remover todos os grupos deste cliente</button>
-              </div>
-              <p id="proc-colors-msg" style="font-size:0.82rem;margin-top:0.5rem;color:var(--success-dark)"></p>
-            </div>
-          </div>
-
+          <div class="admin-group" data-admin-group="push" hidden>
+          <h3 class="admin-group-title">Notificações push</h3>
           <!-- Card Notificações Push -->
           <div class="card" style="margin-top:1.2rem">
             <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none"
@@ -1366,6 +1327,75 @@
               <p id="rmd-save-msg" style="font-size:0.82rem;margin-top:0.5rem"></p>
             </div>
           </div>
+
+          </div>
+
+          <div class="admin-group" data-admin-group="rel" hidden>
+          <h3 class="admin-group-title">Relatórios e visitas</h3>
+          <!-- Card Layout dos PDFs -->
+          <div class="card" style="margin-top:1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+            <div>
+              <h3 style="margin:0 0 0.25rem;font-size:1.05rem;color:#1e40af">🎨 Layout dos Relatórios PDF</h3>
+              <p style="font-size:0.82rem;color:var(--muted);margin:0">Ajuste cor, logo, nome da empresa e rodapé dos PDFs — sincronizado com todos os usuários.</p>
+            </div>
+            <button class="btn-primary" style="font-size:0.88rem;white-space:nowrap" onclick="show('screen-pdf-config');initPdfConfigScreen()">⚙️ Configurar Layout</button>
+          </div>
+
+          <!-- Card Tipos de Nota -->
+          <div class="card" style="margin-top:1.2rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none"
+                 onclick="(function(b,a){const o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'▶':'▼'})(document.getElementById('nt-body'),this.querySelector('.nt-arr'))">
+              <h3 style="margin:0;font-size:1.05rem;color:#1e40af">🗂️ Tipos de Nota (Histórico)</h3>
+              <span class="nt-arr" style="font-size:0.75rem;color:var(--muted);min-width:14px;text-align:right">▼</span>
+            </div>
+            <div id="nt-body">
+              <p style="font-size:0.82rem;color:var(--muted);margin:0.75rem 0 1rem">Personalize os tipos de nota usados no Histórico de Clientes. Alterações são salvas automaticamente na planilha.</p>
+              <div id="admin-note-types"></div>
+              <div style="margin-top:0.75rem">
+                <button id="btn-reset-note-types" class="btn-secondary" style="font-size:0.82rem">↺ Restaurar padrão</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Checklist de Visita -->
+          <div class="card" style="margin-top:1.2rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none"
+                 onclick="(function(b,a){const o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'▶':'▼'})(document.getElementById('vck-body'),this.querySelector('.vck-arr'))">
+              <h3 style="margin:0;font-size:1.05rem;color:#1e40af">✅ Checklist de Visita</h3>
+              <span class="vck-arr" style="font-size:0.75rem;color:var(--muted);min-width:14px;text-align:right">▼</span>
+            </div>
+            <div id="vck-body">
+              <p style="font-size:0.82rem;color:var(--muted);margin:0.75rem 0 1rem">Itens que o técnico marca no relatório de visita. Alterações são salvas automaticamente na planilha.</p>
+              <div id="admin-visit-checklist"></div>
+              <div style="margin-top:0.75rem">
+                <button id="btn-reset-visit-checklist" class="btn-secondary" style="font-size:0.82rem">↺ Restaurar padrão</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Cores dos Processos -->
+          <div class="card" style="margin-top:1.2rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none"
+                 onclick="(function(b,a){const o=b.style.display!=='none';b.style.display=o?'none':'block';a.textContent=o?'▶':'▼'})(document.getElementById('pca-body'),this.querySelector('.pca-arr'))">
+              <h3 style="margin:0;font-size:1.05rem;color:#1e40af">🎨 Cores dos Processos</h3>
+              <span class="pca-arr" style="font-size:0.75rem;color:var(--muted);min-width:14px;text-align:right">▼</span>
+            </div>
+            <div id="pca-body">
+              <p style="font-size:0.82rem;color:var(--muted);margin:0.75rem 0 0.6rem">Os grupos são <strong>por cliente</strong> — escolha um cliente, crie grupos, arraste processos pra dentro e defina uma cor. Afeta os gráficos do PDF e a soma do "Total Geral" só daquele cliente.</p>
+              <div class="form-field" style="margin-bottom:0.75rem;max-width:320px">
+                <label>👥 Cliente</label>
+                <select id="pca-client-select" class="form-input"><option value="">-- Selecione um cliente --</option></select>
+              </div>
+              <div id="admin-proc-colors"></div>
+              <div style="margin-top:0.75rem">
+                <button id="btn-reset-proc-colors" class="btn-secondary" style="font-size:0.82rem">↺ Remover todos os grupos deste cliente</button>
+              </div>
+              <p id="proc-colors-msg" style="font-size:0.82rem;margin-top:0.5rem;color:var(--success-dark)"></p>
+            </div>
+          </div>
+
+          </div>
+
         </section>
 
         <!-- ===== TELA VAZÃO ===== -->
@@ -1489,9 +1519,7 @@
               <option value="">👥 Todos os clientes</option>
             </select>
           </div>
-          <div style="margin-bottom:0.75rem;position:relative">
-            <input type="search" id="recipe-search" placeholder="🔍 Buscar por cliente ou nome da receita..." style="width:100%;padding:0.65rem 1rem 0.65rem 0.9rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.9rem;font-family:inherit;color:var(--text);background:#fff;outline:none" />
-          </div>
+          <div class="search-bar"><span>🔍</span><input type="search" id="recipe-search" placeholder="Buscar por cliente ou nome da receita..." /></div>
 
           <!-- Lista de receitas -->
           <div id="recipes-list"></div>
@@ -1500,7 +1528,7 @@
         <section id="screen-reports" class="screen hidden">
           <div class="screen-header">
             <div class="screen-title">
-              <h2>📄 Emitir Relatório</h2>
+              <h2>📄 Relatórios</h2>
               <span class="count-badge" id="records-count">0</span>
               <span class="count-badge hidden" id="reports-new-badge" style="background:#dc2626;color:#fff" title="Relatórios ainda não visualizados">0</span>
             </div>
@@ -1519,10 +1547,10 @@
               <button class="qf-btn" data-qf="new" style="flex:1;color:#2563eb">🆕 Novos</button>
             </div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
-              <select id="filter-month-year" class="form-input" style="font-size:0.85rem;padding:0.35rem 0.6rem;height:36px;flex:1;min-width:140px">
+              <select id="filter-month-year" class="filter-select" style="flex:1;min-width:140px">
                 <option value="">📅 Mês/Ano</option>
               </select>
-              <select id="filter-seller-records" class="form-input" style="font-size:0.85rem;padding:0.35rem 0.6rem;height:36px;flex:1;min-width:150px">
+              <select id="filter-seller-records" class="filter-select" style="flex:1;min-width:150px">
                 <option value="">👤 Todos os vendedores</option>
               </select>
             </div>

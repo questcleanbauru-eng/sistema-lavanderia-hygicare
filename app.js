@@ -689,7 +689,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const formLogin = document.getElementById('form-login');
   const loginError = document.getElementById('login-error');
   const btnLogout = document.getElementById('btn-logout');
-  const userNameSpan = document.getElementById('user-name');
+  const userNameSpan = document.getElementById('header-user-name');
 
   // ---------- LOGIN ----------
   document.getElementById('btn-toggle-pw')?.addEventListener('click', () => {
@@ -1728,6 +1728,18 @@ ${printScript}
       const c = document.getElementById('pdf-summary-client')?.value || '';
       _printSummaryReport(s, e, c);
     });
+
+    // Painel Admin dividido em seções (só visual: mostra/esconde grupos de cards)
+    window._adminTab = function(tab) {
+      document.querySelectorAll('#admin-tabs .qf-btn').forEach(b => {
+        const on = b.dataset.adminTab === tab;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('#screen-admin .admin-group').forEach(g => {
+        g.hidden = tab !== 'all' && g.dataset.adminGroup !== tab;
+      });
+    };
 
     function refreshAdminPanel() {
       const cfgGasUrl = localStorage.getItem('hygicare_cfg_gas_url') || CONFIG.GAS_URL || '';
@@ -3973,31 +3985,32 @@ ${printScript}
       const vazaoOnly = !!c.vazao_only;
       const noReports = !!c.no_reports;
       const isActive  = c.active !== false && c.active !== 0 && c.active !== 'false';
+      const isAdmin   = currentUser?.role === 'admin';
       return `
         <div class="list-item"${!isActive ? ' style="border-left:3px solid #dc2626;opacity:0.75"' : noReports ? ' style="border-left:3px solid #94a3b8;opacity:0.92"' : vazaoOnly ? ' style="border-left:3px solid #0ea5e9;opacity:0.92"' : ''}>
           <div class="list-item-content">
             <div class="list-item-name">
-              ${!isActive ? '🔴' : noReports ? '🚫' : vazaoOnly ? '💧' : '👤'} ${c.name}
-              <span class="badge">${c.city || 'Sem cidade'}</span>
-              ${(!isActive && currentUser?.role !== 'admin') ? '<span class="badge" style="background:#fee2e2;color:#991b1b;font-size:0.7em">Inativo</span>' : ''}
-              ${(isActive && noReports && currentUser?.role !== 'admin') ? '<span class="badge" style="background:#f1f5f9;color:#475569;font-size:0.7em">🚫 Sem relatório/vazão</span>' : ''}
-              ${(isActive && vazaoOnly && currentUser?.role !== 'admin') ? '<span class="badge" style="background:#e0f2fe;color:#0369a1;font-size:0.7em">Apenas Vazão</span>' : ''}
+              <span class="cx-name">${!isActive ? '🔴' : noReports ? '🚫' : vazaoOnly ? '💧' : '👤'} ${c.name}</span>
+              ${(!isActive && !isAdmin) ? '<span class="cx-pill cx-pill--red">Inativo</span>' : ''}
+              ${(isActive && noReports && !isAdmin) ? '<span class="cx-pill cx-pill--gray">🚫 Sem relatório/vazão</span>' : ''}
+              ${(isActive && vazaoOnly && !isAdmin) ? '<span class="cx-pill cx-pill--blue">Apenas Vazão</span>' : ''}
             </div>
-            <div class="list-item-details">
-              ${c.seller ? `<span class="detail-chip">👨‍💼 ${c.seller}</span>` : ''}
-              ${c.price_kg ? `<span class="detail-chip">💰 R$ ${parseFloat(c.price_kg).toFixed(2)}/kg</span>` : ''}
-              ${currentUser?.role === 'admin' && c.cod_financeiro ? `<span class="detail-chip">🔢 Cód. ${c.cod_financeiro}</span>` : ''}
-              ${c.email_client ? `<span class="detail-chip">📧 ${c.email_client}</span>` : ''}
-              ${c.send_client ? `<span class="badge badge-green">✉️ Envia cliente</span>` : ''}
-              ${c.send_seller ? `<span class="badge badge-green">✉️ Envia vendedor</span>` : ''}
+            <div class="list-item-details cx-meta">
+              <span>📍 ${c.city || 'Sem cidade'}</span>
+              ${c.seller ? `<span>👨‍💼 ${c.seller}</span>` : ''}
+              ${c.price_kg ? `<span>💰 R$ ${parseFloat(c.price_kg).toFixed(2)}/kg</span>` : ''}
+              ${isAdmin && c.cod_financeiro ? `<span>🔢 Cód. ${c.cod_financeiro}</span>` : ''}
+              ${c.email_client ? `<span>📧 ${c.email_client}</span>` : ''}
+              ${c.send_client ? `<span class="cx-pill cx-pill--green">✉️ Envia cliente</span>` : ''}
+              ${c.send_seller ? `<span class="cx-pill cx-pill--green">✉️ Envia vendedor</span>` : ''}
             </div>
           </div>
           <div class="list-item-actions">
-            ${currentUser?.role === 'admin' ? `<button class="btn-sm" onclick="window._toggleClientActive(${c.id},this)" style="background:${isActive?'#dcfce7':'#fee2e2'};color:${isActive?'#166534':'#991b1b'};border:1px solid ${isActive?'#86efac':'#fca5a5'};border-radius:8px;padding:3px 10px;font-size:0.75rem;font-weight:600;cursor:pointer">${isActive?'🟢 Ativo':'🔴 Inativo'}</button>` : ''}
-            ${currentUser?.role === 'admin' && isActive ? `<button class="btn-sm" title="Apenas Vazão — sem alertas de relatório" onclick="window._toggleClientFlag(${c.id},'vazao_only',this)" style="background:${vazaoOnly?'#e0f2fe':'#f1f5f9'};color:${vazaoOnly?'#0369a1':'#94a3b8'};border:1px solid ${vazaoOnly?'#7dd3fc':'#e2e8f0'};border-radius:8px;padding:3px 10px;font-size:0.75rem;font-weight:600;cursor:pointer">💧 Vazão</button>` : ''}
-            ${currentUser?.role === 'admin' && isActive ? `<button class="btn-sm" title="Não emite relatório nem vazão" onclick="window._toggleClientFlag(${c.id},'no_reports',this)" style="background:${noReports?'#e2e8f0':'#f1f5f9'};color:${noReports?'#334155':'#94a3b8'};border:1px solid ${noReports?'#cbd5e1':'#e2e8f0'};border-radius:8px;padding:3px 10px;font-size:0.75rem;font-weight:600;cursor:pointer">🚫 S/ relatório</button>` : ''}
+            ${isAdmin ? `<button class="cx-toggle cx-toggle--status ${isActive ? 'is-on' : 'is-off'}" aria-pressed="${isActive}" title="Status do cliente — toque para ${isActive ? 'inativar' : 'ativar'}" onclick="window._toggleClientActive(${c.id},this)">${isActive ? '🟢 Ativo' : '🔴 Inativo'}</button>` : ''}
+            ${isAdmin && isActive ? `<button class="cx-toggle cx-toggle--vazao ${vazaoOnly ? 'is-on' : ''}" aria-pressed="${vazaoOnly}" title="Apenas Vazão — sem alertas de relatório (${vazaoOnly ? 'ligado' : 'desligado'})" onclick="window._toggleClientFlag(${c.id},'vazao_only',this)">${vazaoOnly ? '✓' : '○'} 💧 Vazão</button>` : ''}
+            ${isAdmin && isActive ? `<button class="cx-toggle cx-toggle--norep ${noReports ? 'is-on' : ''}" aria-pressed="${noReports}" title="Não emite relatório nem vazão (${noReports ? 'ligado' : 'desligado'})" onclick="window._toggleClientFlag(${c.id},'no_reports',this)">${noReports ? '✓' : '○'} 🚫 S/ relatório</button>` : ''}
             ${canDo('edit_client') ? `<button class="btn-edit" onclick="window._editClient(${c.id})">✏️ Editar</button>` : ''}
-            ${canDo('delete_client') ? `<button class="btn-danger" onclick="window._deleteClient(${c.id}, this)">🗑️</button>` : ''}
+            ${canDo('delete_client') ? `<button class="btn-danger" title="Excluir cliente" aria-label="Excluir cliente" onclick="window._deleteClient(${c.id}, this)">🗑️</button>` : ''}
           </div>
         </div>`;
     }
@@ -4137,7 +4150,7 @@ ${printScript}
           <div class="client-group-separator" onclick="(function(el){const b=document.getElementById('${groupId}');const open=b.classList.toggle('collapsed');el.querySelector('.cg-chevron').style.transform=open?'rotate(-90deg)':'rotate(0deg)'})(this)" style="cursor:pointer;user-select:none">
             <span>👤 ${clientName}</span>
             <div style="display:flex;align-items:center;gap:0.5rem">
-              <span class="badge">${items.length} máquina(s)</span>
+              <span class="cx-count">${items.length} máquina(s)</span>
               <span class="cg-chevron" style="font-size:0.75rem;transition:transform 0.2s;display:inline-block${_startCollapsed ? ';transform:rotate(-90deg)' : ''}">▼</span>
             </div>
           </div>
@@ -4146,19 +4159,19 @@ ${printScript}
               <div class="list-item" data-machine-id="${m.id}">
                 <div class="list-item-content">
                   <div class="list-item-name">
-                    ⚙️ ${m.name}
-                    <span class="badge badge-yellow">${m.capacity} kg</span>
-                    ${!machWithVazao.has(Number(m.id)) ? (canDo('edit_bomba') ? `<button onclick="window._quickAddVazoes(${m.id},'${m.name.replace(/'/g,"\\'")}');event.stopPropagation()" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:4px;font-size:0.75rem;padding:2px 7px;cursor:pointer;font-weight:600;line-height:1.4" title="Clique para cadastrar vazão">⚠️ Sem vazão — cadastrar</button>` : `<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d">⚠️ Sem vazão</span>`) : ''}
+                    <span class="cx-name">⚙️ ${m.name}</span>
+                    <span class="cx-pill cx-pill--yellow">${m.capacity} kg</span>
+                    ${!machWithVazao.has(Number(m.id)) ? (canDo('edit_bomba') ? `<button class="cx-pill cx-pill--warn cx-pill-btn" onclick="window._quickAddVazoes(${m.id},'${m.name.replace(/'/g,"\\'")}');event.stopPropagation()" title="Clique para cadastrar vazão">⚠️ Sem vazão — cadastrar</button>` : `<span class="cx-pill cx-pill--warn">⚠️ Sem vazão</span>`) : ''}
                   </div>
                 </div>
                 <div class="list-item-actions">
-                  ${canEdit ? `<div style="display:flex;flex-direction:column;gap:2px;align-self:center">
-                    <button style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;width:24px;height:22px;padding:0;font-size:0.6rem;line-height:1;cursor:pointer;color:#475569;min-height:unset;opacity:${i===0?'0.3':'1'}" onclick="window._moveMachine(${m.id},${clientId},'up')" ${i===0?'disabled':''}>▲</button>
-                    <button style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;width:24px;height:22px;padding:0;font-size:0.6rem;line-height:1;cursor:pointer;color:#475569;min-height:unset;opacity:${i===ordered.length-1?'0.3':'1'}" onclick="window._moveMachine(${m.id},${clientId},'down')" ${i===ordered.length-1?'disabled':''}>▼</button>
+                  ${canEdit ? `<div class="cx-move">
+                    <button title="Subir" aria-label="Subir" onclick="window._moveMachine(${m.id},${clientId},'up')" ${i===0?'disabled':''}>▲</button>
+                    <button title="Descer" aria-label="Descer" onclick="window._moveMachine(${m.id},${clientId},'down')" ${i===ordered.length-1?'disabled':''}>▼</button>
                   </div>` : ''}
-                  ${canDo('edit_bomba') ? `<button class="btn-secondary btn-sm" onclick="window._manageVazoes(${m.id},'${m.name.replace(/'/g,"\\'")}')">💧 Vazões</button>` : ''}
+                  ${canDo('edit_bomba') ? `<button class="cx-btn" onclick="window._manageVazoes(${m.id},'${m.name.replace(/'/g,"\\'")}')">💧 Vazões</button>` : ''}
                   ${canEdit ? `<button class="btn-edit" onclick="window._editMachine(${m.id})">✏️ Editar</button>` : ''}
-                  ${canDo('delete_machine') ? `<button class="btn-danger" onclick="window._deleteMachine(${m.id}, this)">🗑️</button>` : ''}
+                  ${canDo('delete_machine') ? `<button class="btn-danger" title="Excluir máquina" aria-label="Excluir máquina" onclick="window._deleteMachine(${m.id}, this)">🗑️</button>` : ''}
                 </div>
               </div>
             `).join('')}
@@ -4286,7 +4299,7 @@ ${printScript}
           <div class="client-group-separator" onclick="(function(el){const b=document.getElementById('${groupId}');const open=b.classList.toggle('collapsed');el.querySelector('.cg-chevron').style.transform=open?'rotate(-90deg)':'rotate(0deg)'})(this)" style="cursor:pointer;user-select:none">
             <span>👤 ${clientName}</span>
             <div style="display:flex;align-items:center;gap:0.5rem">
-              <span class="badge">${items.length} processo(s)</span>
+              <span class="cx-count">${items.length} processo(s)</span>
               <span class="cg-chevron" style="font-size:0.75rem;transition:transform 0.2s;display:inline-block${_startCollapsed ? ';transform:rotate(-90deg)' : ''}">▼</span>
             </div>
           </div>
@@ -4303,22 +4316,22 @@ ${printScript}
                 <div class="list-item" style="${isActive ? '' : 'opacity:0.5;background:#f8fafc'}">
                   <div class="list-item-content">
                     <div class="list-item-name">
-                      🔄 ${p.name}
-                      <span class="badge badge-yellow">${capStr}</span>
-                      ${isActive ? '' : '<span class="badge badge-gray">Desativado</span>'}
+                      <span class="cx-name">🔄 ${p.name}</span>
+                      <span class="cx-pill cx-pill--yellow">${capStr}</span>
+                      ${isActive ? '' : '<span class="cx-pill cx-pill--gray">Desativado</span>'}
                     </div>
-                    <div class="list-item-details">
-                      <span class="detail-chip">⚙️ ${machine?.name || 'Máquina não encontrada'}</span>
+                    <div class="list-item-details cx-meta">
+                      <span>⚙️ ${machine?.name || 'Máquina não encontrada'}</span>
                     </div>
                   </div>
                   <div class="list-item-actions">
-                    ${canEditP ? `<div style="display:flex;flex-direction:column;gap:2px;align-self:center">
-                      <button style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;width:24px;height:22px;padding:0;font-size:0.6rem;line-height:1;cursor:pointer;color:#475569;min-height:unset;opacity:${firstInMach?'0.3':'1'}" onclick="window._moveProcess(${p.id},${mid},'up')" ${firstInMach?'disabled':''}>▲</button>
-                      <button style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;width:24px;height:22px;padding:0;font-size:0.6rem;line-height:1;cursor:pointer;color:#475569;min-height:unset;opacity:${lastInMach?'0.3':'1'}" onclick="window._moveProcess(${p.id},${mid},'down')" ${lastInMach?'disabled':''}>▼</button>
+                    ${canEditP ? `<div class="cx-move">
+                      <button title="Subir" aria-label="Subir" onclick="window._moveProcess(${p.id},${mid},'up')" ${firstInMach?'disabled':''}>▲</button>
+                      <button title="Descer" aria-label="Descer" onclick="window._moveProcess(${p.id},${mid},'down')" ${lastInMach?'disabled':''}>▼</button>
                     </div>` : ''}
                     ${canEditP ? `<button class="btn-edit" onclick="window._editProcess(${p.id})">✏️ Editar</button>` : ''}
-                    ${canEditP ? `<button class="${isActive ? 'btn-secondary' : 'btn-edit'}" style="font-size:0.78rem" onclick="window._toggleProcessActive(${p.id},this)">${isActive ? '🚫 Desativar' : '✅ Ativar'}</button>` : ''}
-                    ${canDo('delete_process') ? `<button class="btn-danger" onclick="window._deleteProcess(${p.id}, this)">🗑️</button>` : ''}
+                    ${canEditP ? `<button class="cx-btn" aria-pressed="${isActive}" title="Processo ${isActive ? 'ativo' : 'desativado'}" onclick="window._toggleProcessActive(${p.id},this)">${isActive ? '🚫 Desativar' : '✅ Ativar'}</button>` : ''}
+                    ${canDo('delete_process') ? `<button class="btn-danger" title="Excluir processo" aria-label="Excluir processo" onclick="window._deleteProcess(${p.id}, this)">🗑️</button>` : ''}
                   </div>
                 </div>
               `;
@@ -5251,25 +5264,25 @@ ${printScript}
           const border = severe ? '#ef4444' : '#f59e0b';
           const clr    = severe ? '#dc2626' : '#b45309';
           const arrow  = pct >= 0 ? '▲' : '▼';
-          return `<div style="background:${bg};border:1px solid ${border};border-left:4px solid ${border};border-radius:8px;padding:0.65rem 1rem;margin-bottom:0.35rem">
+          return `<div style="background:${bg};border:1px solid ${border};border-left:4px solid ${border};border-radius:6px;padding:0.45rem 0.75rem;margin-bottom:0.3rem">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem">
               <div style="min-width:0">
-                <div style="font-weight:700;font-size:0.92rem;color:var(--text)">👤 ${escHtml(client.name)}</div>
+                <div style="font-weight:700;font-size:0.86rem;color:var(--text)">👤 ${escHtml(client.name)}</div>
                 <div style="font-size:0.78rem;color:var(--muted);margin-top:2px">⚙️ ${escHtml(machineName)} · 💧 ${escHtml(bombaName)}</div>
-                <div style="font-size:0.8rem;margin-top:0.3rem">
+                <div style="font-size:0.78rem;margin-top:0.15rem">
                   <span style="color:${clr};font-weight:700">${arrow} ${Math.abs(pct).toFixed(1)}% vs leitura anterior</span>
                   <span style="color:var(--muted);margin-left:0.5rem;font-size:0.75rem">Leitura de ${fmtDate(date)}</span>
                 </div>
               </div>
-              <button style="background:var(--primary);color:#fff;border:none;border-radius:6px;padding:0.3rem 0.7rem;font-size:0.78rem;cursor:pointer;flex-shrink:0;white-space:nowrap"
+              <button class="cx-btn cx-btn--primary" style="flex-shrink:0"
                 onclick="(async()=>{const s=document.getElementById('vazao-client');if(s){s.value='${client.id}';s.dispatchEvent(new Event('change'));}show('screen-vazao')})()">
                 💧 Ver vazão
               </button>
             </div>
           </div>`;
         }).join('');
-        selasticHtml = `<div style="margin-bottom:1.2rem">
-          <div style="font-weight:700;font-size:0.88rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.55rem 0.9rem;margin-bottom:0.4rem">
+        selasticHtml = `<div style="margin-bottom:0.85rem">
+          <div style="font-weight:700;font-size:0.88rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:0.4rem 0.75rem;margin-bottom:0.3rem">
             🔧 Possível troca de selastic <span style="font-weight:400;font-size:0.8rem;color:var(--muted)">(${selastic.length} bomba${selastic.length!==1?'s':''} com variação ≥ ${selasticThreshold}%)</span>
           </div>
           ${cards}
@@ -5291,22 +5304,22 @@ ${printScript}
             ? `Atrasado ${Math.abs(daysUntil)} dia${Math.abs(daysUntil)!==1?'s':''}`
             : isToday ? 'Hoje!'
             : `Em ${daysUntil} dia${daysUntil!==1?'s':''}`;
-          return `<div style="background:${bg};border:1px solid ${border};border-left:4px solid ${border};border-radius:8px;padding:0.65rem 1rem;margin-bottom:0.35rem">
+          return `<div style="background:${bg};border:1px solid ${border};border-left:4px solid ${border};border-radius:6px;padding:0.45rem 0.75rem;margin-bottom:0.3rem">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem">
               <div style="min-width:0">
-                <div style="font-weight:700;font-size:0.92rem;color:var(--text)">${icon} ${escHtml(note.title)}</div>
+                <div style="font-weight:700;font-size:0.86rem;color:var(--text)">${icon} ${escHtml(note.title)}</div>
                 <div style="font-size:0.78rem;color:var(--muted);margin-top:2px">👤 ${escHtml(client.name)}</div>
-                <div style="font-size:0.8rem;margin-top:0.3rem;display:flex;gap:0.75rem;align-items:center">
+                <div style="font-size:0.78rem;margin-top:0.15rem;display:flex;gap:0.75rem;align-items:center">
                   <span style="color:${clr};font-weight:700">📅 ${fmtDate(note.scheduled_date)} — ${label}</span>
                 </div>
                 ${note.content ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:0.25rem">${escHtml(note.content)}</div>` : ''}
               </div>
-              <div style="display:flex;flex-direction:column;gap:0.3rem;flex-shrink:0">
-                <button style="background:var(--primary);color:#fff;border:none;border-radius:6px;padding:0.3rem 0.7rem;font-size:0.78rem;cursor:pointer;white-space:nowrap"
+              <div style="display:flex;gap:0.3rem;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end">
+                <button class="cx-btn cx-btn--primary"
                   onclick="window._editNote(${note.id})">
                   ✏️ Ver
                 </button>
-                <button style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:0.3rem 0.7rem;font-size:0.78rem;cursor:pointer;white-space:nowrap"
+                <button class="cx-btn cx-btn--green"
                   onclick="window._concludeScheduled(${note.id}, this)">
                   ✅ Concluir
                 </button>
@@ -5314,8 +5327,8 @@ ${printScript}
             </div>
           </div>`;
         }).join('');
-        scheduledHtml = `<div style="margin-bottom:1.2rem">
-          <div style="font-weight:700;font-size:0.88rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.55rem 0.9rem;margin-bottom:0.4rem">
+        scheduledHtml = `<div style="margin-bottom:0.85rem">
+          <div style="font-weight:700;font-size:0.88rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:0.4rem 0.75rem;margin-bottom:0.3rem">
             📅 Agendamentos <span style="font-weight:400;font-size:0.8rem;color:var(--muted)">(${scheduled.length} lembrete${scheduled.length!==1?'s':''})</span>
           </div>
           ${cards}
@@ -5354,17 +5367,17 @@ ${printScript}
           const lastStr   = last ? fmtDate(last) : 'Nunca';
           const daysLabel = daysSince !== null ? `${daysSince} dias sem relatório` : 'Sem registros';
           const clientId  = client.id;
-          return `<div style="background:${bg};border:1px solid ${border};border-left:4px solid ${border};border-radius:8px;padding:0.65rem 1rem;margin-bottom:0.35rem">
+          return `<div style="background:${bg};border:1px solid ${border};border-left:4px solid ${border};border-radius:6px;padding:0.45rem 0.75rem;margin-bottom:0.3rem">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem">
               <div style="min-width:0">
-                <div style="font-weight:700;font-size:0.92rem;color:var(--text)">👤 ${escHtml(client.name)}</div>
+                <div style="font-weight:700;font-size:0.86rem;color:var(--text)">👤 ${escHtml(client.name)}</div>
                 ${client.city ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:2px">📍 ${escHtml(client.city)}</div>` : ''}
-                <div style="font-size:0.8rem;margin-top:0.3rem">
+                <div style="font-size:0.78rem;margin-top:0.15rem">
                   <span style="color:${clr};font-weight:700">⏱ ${daysLabel}</span>
                   <span style="color:var(--muted);margin-left:0.5rem;font-size:0.75rem">Último: ${lastStr}</span>
                 </div>
               </div>
-              <button style="background:var(--primary);color:#fff;border:none;border-radius:6px;padding:0.3rem 0.7rem;font-size:0.78rem;cursor:pointer;flex-shrink:0;white-space:nowrap"
+              <button class="cx-btn cx-btn--primary" style="flex-shrink:0"
                 onclick="(async()=>{const s=document.getElementById('prod-client');if(s){s.value='${clientId}';s.dispatchEvent(new Event('change'));}show('screen-form')})()">
                 + Registrar
               </button>
@@ -5372,8 +5385,8 @@ ${printScript}
           </div>`;
         }).join('');
 
-        return `<div style="margin-bottom:1rem">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.55rem 0.9rem;margin-bottom:0.4rem">
+        return `<div style="margin-bottom:0.75rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:0.4rem 0.75rem;margin-bottom:0.3rem">
             <div style="font-weight:700;font-size:0.88rem;color:var(--text)">👨‍💼 ${escHtml(seller)} <span style="font-weight:400;font-size:0.8rem;color:var(--muted)">(${items.length} cliente${items.length!==1?'s':''})</span></div>
             <div style="display:flex;gap:0.35rem;flex-shrink:0">
               ${currentUser?.role === 'admin' ? `<button type="button" data-notify-gi="${gi}" onclick="window._notifySellerOverdue(${gi})" title="Notificar ${escHtml(seller)} por push"
@@ -5395,7 +5408,7 @@ ${printScript}
       }).join('') : '';
 
       list.innerHTML = scheduledHtml + selasticHtml + (overdue.length
-        ? `<div style="font-weight:700;font-size:0.88rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.55rem 0.9rem;margin-bottom:0.4rem">
+        ? `<div style="font-weight:700;font-size:0.88rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:0.4rem 0.75rem;margin-bottom:0.3rem">
             ⏱ Clientes sem relatório <span style="font-weight:400;font-size:0.8rem;color:var(--muted)">(há mais de ${alertDays} dias)</span>
            </div>${overdueHtml}`
         : '');
@@ -9332,21 +9345,18 @@ ${opSections}
             ? `<span style="font-size:0.74rem;color:#b45309;font-weight:700;white-space:nowrap">🔧 só manutenção · ⚙️ ${r.machs.size}</span>`
             : `<span style="font-size:0.74rem;color:var(--muted);white-space:nowrap">💧 ${r.count} · ⚙️ ${r.machs.size}</span>`;
           return `
-            <div style="display:flex;gap:0.3rem;align-items:center">
-              <button type="button" onclick="window._vazaoPickClient(${r.cid})"
-                style="flex:1;text-align:left;background:var(--card,#fff);border:1px solid var(--border);border-left:4px solid ${barClr};border-radius:9px;padding:0.55rem 0.8rem;cursor:pointer;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.35rem 0.9rem;min-width:0">
-                <span style="min-width:0;flex:1">
-                  <span style="font-weight:700;font-size:0.85rem;color:var(--text)">${escHtml(r.name)}</span>
-                  ${r.city ? `<span style="font-size:0.72rem;color:var(--muted)"> · 📍 ${escHtml(r.city)}</span>` : ''}
-                </span>
-                ${stat}
-                <span style="font-size:0.74rem;color:${dateClr};font-weight:${stale ? '700' : '400'};white-space:nowrap">📅 ${r.lastDate ? fmtDate(r.lastDate) : '—'}${dias !== null ? ` (${dias}d)` : ''}</span>
+            <div class="vz-row${canDel ? ' vz-row--del' : ''}" style="--vz-bar:${barClr}">
+              <button type="button" class="vz-pick" onclick="window._vazaoPickClient(${r.cid})">
+                <span class="vz-client"><strong>${escHtml(r.name)}</strong>${r.city ? `<small>📍 ${escHtml(r.city)}</small>` : ''}</span>
+                <span class="vz-num" data-label="Máquinas">${r.machs.size}</span>
+                <span class="vz-num" data-label="Leituras">${r.maintOnly ? '<span class="cx-pill cx-pill--yellow">🔧 só manutenção</span>' : r.count}</span>
+                <span class="vz-date" data-label="Última leitura" style="color:${dateClr};font-weight:${stale ? '700' : '400'}">${r.lastDate ? fmtDate(r.lastDate) : '—'}${dias !== null ? ` <small>(${dias}d)</small>` : ''}</span>
               </button>
-              ${canDel ? `<button type="button" title="${r.maintOnly ? 'Excluir as marcações de manutenção deste cliente' : 'Excluir todas as vazões deste cliente'}"
-                onclick="window._deleteClientVazoes(${r.cid}, ${r.count})"
-                style="flex-shrink:0;border:none;background:transparent;color:#dc2626;border-radius:9px;padding:0.5rem 0.5rem;font-size:0.95rem;cursor:pointer;opacity:0.7">🗑️</button>` : ''}
+              ${canDel ? `<button type="button" class="vz-del" title="${r.maintOnly ? 'Excluir as marcações de manutenção deste cliente' : 'Excluir todas as vazões deste cliente'}" aria-label="Excluir vazões do cliente"
+                onclick="window._deleteClientVazoes(${r.cid}, ${r.count})">🗑️</button>` : ''}
             </div>`;
         }).join('');
+        grid.innerHTML = `<div class="vz-row vz-head${canDel ? ' vz-row--del' : ''}"><span class="vz-pick"><span class="vz-client">Cliente</span><span class="vz-num">Máquinas</span><span class="vz-num">Leituras</span><span class="vz-date">Última leitura</span></span>${canDel ? '<span class="vz-del"></span>' : ''}</div>` + grid.innerHTML;
       }
       wrap.style.display = '';
     }
@@ -10129,9 +10139,9 @@ ${opSections}
           const machChip = allMach
             ? '<span style="font-size:0.75rem;background:#dcfce7;color:#15803d;padding:1px 7px;border-radius:999px;font-weight:600">✅ Todas as máquinas</span>'
             : (r.machine_info ? `<span style="font-size:0.75rem;background:#fef3c7;color:#b45309;padding:1px 7px;border-radius:999px;font-weight:600">⚙️ ${r.machine_info}</span>` : '');
-          return `<div class="list-item" style="flex-direction:column;gap:0.4rem;padding:0.7rem 1rem">
+          return `<div class="cx-row" style="flex-direction:column;align-items:stretch;gap:0.3rem">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.4rem">
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.3rem">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.3rem;font-size:0.86rem">
                 <strong>${c?.name||'?'}</strong>
                 <span style="color:var(--muted)">·</span>
                 <span style="font-weight:600">📋 ${r.name||'—'}</span>
@@ -10139,8 +10149,8 @@ ${opSections}
                 <span style="font-size:0.78rem;color:var(--muted)">— por ${r.created_by}</span>
               </div>
               <div style="display:flex;gap:0.4rem">
-                <button class="btn-secondary btn-sm" onclick="window._viewRecipe(${r.id})">👁️ Ver</button>
-                <button class="btn-danger btn-sm" onclick="window._rejectRecipe(${r.id})">✕ Recusar</button>
+                <button class="cx-btn" onclick="window._viewRecipe(${r.id})">👁️ Ver</button>
+                <button class="cx-btn cx-btn--danger" onclick="window._rejectRecipe(${r.id})">✕ Recusar</button>
                 <button class="btn-primary btn-sm" style="background:#16a34a" onclick="window._approveRecipe(${r.id})">✅ Aprovar</button>
               </div>
             </div>
@@ -10196,34 +10206,36 @@ ${opSections}
         const hasPending = allRecipes.some(x => x.status === 'pending' && Number(x.replaces_id) === Number(r.id));
         const allMach = _allMachBool(r);
         const machChip = allMach
-          ? '<span style="font-size:0.73rem;background:#dcfce7;color:#15803d;border:1px solid #86efac;border-radius:999px;padding:1px 8px;font-weight:600">✅ Todas as máquinas</span>'
-          : (r.machine_info ? `<span style="font-size:0.73rem;background:#fef3c7;color:#b45309;border:1px solid #fde68a;border-radius:999px;padding:1px 8px;font-weight:600">⚙️ ${r.machine_info}</span>` : '');
+          ? '<span class="cx-pill cx-pill--green">✅ Todas as máquinas</span>'
+          : (r.machine_info ? `<span class="cx-pill cx-pill--yellow">⚙️ ${r.machine_info}</span>` : '');
         const steps = (() => { try { return JSON.parse(r.steps||'[]'); } catch(e){ return []; } })();
         const dateStr = r.date ? fmtDate(r.date) : '';
         return `
-          <div style="border:1px solid var(--border);border-radius:8px;padding:0.55rem 0.75rem;margin-bottom:0.4rem;background:#fff">
-            <div style="display:flex;flex-wrap:wrap;gap:0.25rem 0.3rem;align-items:center;margin-bottom:0.35rem">
-              <span style="font-size:0.88rem;font-weight:700;color:var(--text);flex:1;min-width:0">📋 ${r.name||'—'}</span>
-              ${hasPending ? '<span style="font-size:0.72rem;background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:999px;font-weight:600">⏳ Pendente</span>' : ''}
+          <div class="cx-row cx-row--recipe">
+            <div class="cx-row-main">
+              <div class="cx-row-title">
+                <span class="cx-name">📋 ${r.name||'—'}</span>
+                ${hasPending ? '<span class="cx-pill cx-pill--yellow">⏳ Pendente</span>' : ''}
+                ${machChip}
+              </div>
+              <div class="cx-meta">
+                ${dateStr ? `<span>📅 ${dateStr}</span>` : ''}
+                ${r.version ? `<span class="cx-pill cx-pill--gray">v${r.version}</span>` : ''}
+                <span>👤 ${r.created_by||'—'}</span>
+              </div>
+              <div class="cx-steps">
+                ${steps.slice(0,5).map(s => `<span><strong>${s.n}.</strong> ${s.operation||'—'}</span>`).join('')}
+                ${steps.length > 5 ? `<span class="cx-steps-more">+${steps.length-5} mais</span>` : ''}
+                ${!steps.length ? `<span class="cx-steps-more">Sem etapas</span>` : ''}
+              </div>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:0.25rem 0.4rem;align-items:center;margin-bottom:0.4rem">
-              ${machChip}
-              ${dateStr ? `<span style="font-size:0.71rem;color:var(--muted)">📅 ${dateStr}</span>` : ''}
-              ${r.version ? `<span style="font-size:0.68rem;background:#f1f5f9;border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:#64748b;font-weight:600">v${r.version}</span>` : ''}
-              <span style="font-size:0.7rem;color:var(--muted);margin-left:auto">${r.created_by||'—'}</span>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:0.2rem 0.4rem;margin-bottom:0.45rem">
-              ${steps.slice(0,5).map(s => `<span style="font-size:0.7rem;background:#f1f5f9;border-radius:5px;padding:1px 6px;border:1px solid var(--border);color:#1a3f5c"><strong>${s.n}.</strong> ${s.operation||'—'}</span>`).join('')}
-              ${steps.length > 5 ? `<span style="font-size:0.7rem;color:var(--muted)">+${steps.length-5} mais</span>` : ''}
-              ${!steps.length ? `<span style="font-size:0.7rem;color:var(--muted)">Sem etapas</span>` : ''}
-            </div>
-            <div style="display:flex;gap:0.3rem">
-              ${!hasPending && canDo('edit_recipe') ? `<button class="btn-edit btn-sm" onclick="window._editRecipeOpen(${r.id})" style="flex:2">✏️ Editar</button>` : ''}
-              <button class="btn-secondary btn-sm" onclick="window._viewRecipe(${r.id})" style="flex:1">👁️ Ver</button>
-              <button class="btn-secondary btn-sm" onclick="window._toggleRecipeMore(${r.id})" style="flex:0 0 2.2rem;padding:0 !important;font-size:1.15rem;font-weight:700;letter-spacing:1px" title="Mais opções">⋯</button>
+            <div class="cx-row-actions">
+              ${!hasPending && canDo('edit_recipe') ? `<button class="btn-edit" onclick="window._editRecipeOpen(${r.id})">✏️ Editar</button>` : ''}
+              <button class="cx-btn" onclick="window._viewRecipe(${r.id})">👁️ Ver</button>
+              <button class="cx-btn cx-btn--icon" onclick="window._toggleRecipeMore(${r.id})" title="Mais opções" aria-label="Mais opções">⋯</button>
             </div>
             <div class="recipe-more-panel" id="rmore-${r.id}">
-              ${currentUser?.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="window._deleteRecipe(${r.id})" style="flex:0 0 auto">🗑️ Excluir</button>` : ''}
+              ${currentUser?.role === 'admin' ? `<button class="btn-danger btn-sm" onclick="window._deleteRecipe(${r.id})">🗑️ Excluir</button>` : ''}
             </div>
           </div>`;
       };
@@ -10232,16 +10244,15 @@ ${opSections}
         const c = clients.find(c => String(c.id) === cKey);
         const cBodyId = `cb-${cKey}`;
         return `
-          <div style="border:1px solid #bfdbfe;border-radius:12px;margin-bottom:0.75rem;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)">
-            <div style="background:#eff6ff;padding:0.55rem 0.9rem;display:flex;align-items:center;gap:0.6rem;cursor:pointer;user-select:none;border-bottom:1px solid #bfdbfe"
+          <div class="cx-group">
+            <div class="cx-group-hdr"
                  onclick="(function(h){const b=document.getElementById('${cBodyId}');const open=b.style.display!=='none';b.style.display=open?'none':'block';h.querySelector('.carr').textContent=open?'▶':'▼';})(this)">
-              <span class="carr" style="font-size:0.65rem;color:#93c5fd;min-width:10px">▶</span>
-              <span style="font-size:0.95rem">👥</span>
-              <span style="font-weight:700;font-size:0.92rem;color:var(--primary-dark)">${c?.name||'?'}</span>
-              <span style="font-size:0.72rem;background:#dbeafe;color:var(--primary);padding:2px 9px;border-radius:999px;font-weight:600;margin-left:auto">${recs.length} receita${recs.length>1?'s':''}</span>
-              <button onclick="event.stopPropagation();window._shareClientRecipesPdf('${cKey}')" style="flex-shrink:0;padding:2px 10px;border:1.5px solid #93c5fd;border-radius:6px;background:#fff;color:#1d4ed8;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap">📄 PDF</button>
+              <span class="carr">▶</span>
+              <span class="cx-group-name">👥 ${c?.name||'?'}</span>
+              <span class="cx-count">${recs.length} receita${recs.length>1?'s':''}</span>
+              <button class="cx-btn" onclick="event.stopPropagation();window._shareClientRecipesPdf('${cKey}')">📄 PDF</button>
             </div>
-            <div id="${cBodyId}" style="padding:0.6rem 0.75rem;background:#fff;display:none">
+            <div id="${cBodyId}" class="cx-group-body" style="display:none">
               ${recs.map(r => recipeCardHtml(r)).join('')}
             </div>
           </div>`;
@@ -11098,24 +11109,24 @@ ${recipeSections}
             <div class="records-group-header" onclick="event.target.closest('.btn-record-action') || this.nextElementSibling.classList.toggle('open')">
               <div class="rgh-top">
                 <div class="records-group-title">
-                  👤 ${g.clientName}
-                  <span class="badge" style="font-size:0.72rem">${g.period}</span>
-                  <span id="_rnew-${safeKey}" class="badge" style="font-size:0.72rem;background:#dc2626;color:#fff;font-weight:700;${_isNew ? '' : 'display:none'}">🆕 Novo</span>
+                  <span class="cx-name">👤 ${g.clientName}</span>
+                  <span class="cx-pill cx-pill--blue">${g.period}</span>
+                  <span id="_rnew-${safeKey}" class="cx-pill cx-pill--red-solid" style="${_isNew ? '' : 'display:none'}">🆕 Novo</span>
+                  ${_hasDups ? `<span class="cx-pill cx-pill--red-solid">⚠️ Duplicatas</span>` : ''}
                 </div>
+                <span class="rgh-kg" title="Total">${g.totalKg.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2})} kg</span>
                 <span class="rgh-chevron">▼</span>
               </div>
               <div class="rgh-bottom">
                 <div class="rgh-badges">
-                  <span class="badge badge-green">Total: ${g.totalKg.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2})} kg</span>
-                  <span class="badge badge-gray">${g.rows.length} linha(s)</span>
-                  ${_hasDups ? `<span class="badge" style="background:#dc2626;color:#fff">⚠️ Duplicatas</span>` : ''}
+                  <span class="rgh-count">${g.rows.length} linha(s)</span>
                 </div>
                 <div class="rgh-actions">
-                  <button class="btn-record-action" style="background:#16a34a" onclick="window._shareGroup('${safeKey}')">📤 Enviar</button>
-                  <button class="btn-record-action" style="background:#0ea5e9" onclick="window._viewGroup('${safeKey}')">👁️ Ver</button>
-                  <button class="btn-record-action" style="background:#0d9488" onclick="window._csvGroup('${safeKey}')">📊 Excel</button>
-                  ${canDo('edit_record') ? `<button class="btn-record-action" style="background:var(--warning)" onclick="window._editRecord('${safeKey}')">✏️ Editar</button>` : ''}
-                  ${canDo('delete_record') ? `<button class="btn-record-action" style="background:var(--danger)" onclick="window._deleteRecord('${safeKey}', this)">🗑️ Excluir</button>` : ''}
+                  <button class="btn-record-action rx-main" onclick="window._viewGroup('${safeKey}')">👁️ Ver</button>
+                  <button class="btn-record-action rx-ghost" onclick="window._shareGroup('${safeKey}')">📤 Enviar</button>
+                  <button class="btn-record-action rx-ghost" onclick="window._csvGroup('${safeKey}')">📊 Excel</button>
+                  ${canDo('edit_record') ? `<button class="btn-record-action rx-ghost" onclick="window._editRecord('${safeKey}')">✏️ Editar</button>` : ''}
+                  ${canDo('delete_record') ? `<button class="btn-record-action rx-ghost rx-del" onclick="window._deleteRecord('${safeKey}', this)">🗑️ Excluir</button>` : ''}
                 </div>
               </div>
             </div>
@@ -11648,7 +11659,7 @@ ${recipeSections}
     }
 
     function _setKpis(totalKg, totalRec, totalClients, cancelPct, mediaMensal) {
-      const fmt = v => v >= 1000 ? (v/1000).toFixed(1)+'k' : v.toFixed(0);
+      const fmt = v => Math.round(v).toLocaleString('pt-BR'); // número completo (sem abreviar em 'k')
       const el = id => document.getElementById(id);
       if (el('kpi-total-kg'))     el('kpi-total-kg').textContent     = fmt(totalKg) + ' kg';
       if (el('kpi-registros'))    el('kpi-registros').textContent    = totalRec;
@@ -11793,7 +11804,7 @@ ${recipeSections}
       _mediaMensal = _chartPeriodMonths > 0 ? totalKg / _chartPeriodMonths : 0;
       const _mediaRecords = mesSorted.length > 0 ? totalKg / mesSorted.length : 0;
       // Guardar estado para o toggle de modo de média
-      const _fmtM = v => v >= 1000 ? (v/1000).toFixed(1)+'k' : v.toFixed(0);
+      const _fmtM = v => Math.round(v).toLocaleString('pt-BR'); // número completo (sem abreviar em 'k')
       window._chartAvgState = { mediaPeriod: _mediaMensal, mediaRecords: _mediaRecords, mesSorted, fmtM: _fmtM };
       // Resetar toggle para modo padrão (÷ Meses) e atualizar KPI
       document.querySelectorAll('.avg-mode-btn').forEach(b => {
@@ -11820,7 +11831,7 @@ ${recipeSections}
               fill: true, tension: 0.4, pointRadius: 4, pointHoverRadius: 6
             },
             {
-              label: `Média (${(_mediaMensal/1000 >= 1 ? (_mediaMensal/1000).toFixed(1)+'k' : _mediaMensal.toFixed(0))} kg/mês)`,
+              label: `Média (${Math.round(_mediaMensal).toLocaleString('pt-BR')} kg/mês)`,
               data: mesSorted.map(() => +_mediaMensal.toFixed(2)),
               borderColor: '#f59e0b',
               borderDash: [6, 3],
@@ -12581,22 +12592,24 @@ ${inactiveSec}
         const managerInfo = u.role === 'gerente' && managedCount > 0 ? `· 👥 ${managedCount} vendedor(es)` : '';
         const consultorInfo = (u.role === 'consultor' || u.role === 'tecnico') && u.sellers_access
           ? `· 👁️ ${u.sellers_access.split(',').filter(Boolean).length} acesso(s)` : '';
+        const _uActive = String(u.active ?? '').toUpperCase() !== 'FALSE' && u.active !== false;
         return `
         <div class="list-item">
-          <div class="list-item-info">
+          <div class="list-item-content">
             <div class="list-item-name">
-              ${u.name || u.username}
+              <span class="cx-name">${u.name || u.username}</span>
               <span class="user-chip-role ${roleClass[u.role] || 'role-vendedor'}">${roleLabel[u.role] || u.role}</span>
+              <span class="cx-pill ${_uActive ? 'cx-pill--green' : 'cx-pill--gray'}">${_uActive ? '● Ativo' : '○ Inativo'}</span>
             </div>
-            <div class="list-item-meta">
-              👤 ${u.username}${u.email ? ` · 📧 ${u.email}` : ''} ${managedBy} ${managerInfo} ${consultorInfo}
+            <div class="list-item-details cx-meta">
+              <span>👤 ${u.username}</span>${u.email ? `<span>📧 ${u.email}</span>` : ''}${managedBy ? `<span>${managedBy.replace(/^· /,'')}</span>` : ''}${managerInfo ? `<span>${managerInfo.replace(/^· /,'')}</span>` : ''}${consultorInfo ? `<span>${consultorInfo.replace(/^· /,'')}</span>` : ''}
             </div>
           </div>
           <div class="list-item-actions">
             <button class="btn-edit" onclick="window._editUser(${u.id})">✏️ Editar</button>
             ${u.username !== currentUser?.username
-              ? `<button class="btn-delete" onclick="window._deleteUser(${u.id}, '${u.username}', this)">🗑️</button>`
-              : '<span style="font-size:0.75rem;color:#94a3b8">(você)</span>'}
+              ? `<button class="btn-delete" title="Excluir usuário" aria-label="Excluir usuário" onclick="window._deleteUser(${u.id}, '${u.username}', this)">🗑️</button>`
+              : '<span class="cx-you">(você)</span>'}
           </div>
         </div>`;
       }).join('');
