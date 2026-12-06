@@ -3283,3 +3283,159 @@ footer { padding: 0.75rem 1rem; margin-top: 1rem; font-size: 0.75rem; }
 
   .admin-tabs { top: 0; }
 }
+
+/* =====================================================================
+   FORMULÁRIOS, LANÇAMENTOS E JANELAS — mesmo padrão compacto
+   ===================================================================== */
+
+/* Caixas de seleção dentro de formulários: antes herdavam width:100% e altura
+   mínima dos campos de texto (ficavam esticadas e deixavam linhas enormes) */
+.form-field input[type="checkbox"], .form-field input[type="radio"] {
+  width: 18px; height: 18px; min-height: 0; padding: 0; flex-shrink: 0;
+  accent-color: var(--primary);
+}
+.form-field .check-label, .form-checks .check-label { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.84rem; font-weight: 500; color: var(--text); }
+.form-checks { gap: 0.15rem; }
+
+/* Painel de novo/editar (Clientes, Máquinas, Processos) */
+.form-panel { border-radius: var(--radius-sm); box-shadow: 0 1px 2px rgba(0,0,0,0.05); margin-bottom: 0.85rem; }
+.form-panel-hdr { padding: 0.55rem 1rem; }
+.form-panel-hdr h3 { font-size: 0.95rem; }
+.form-panel form { padding: 0.85rem 1rem; }
+.btn-close { width: 32px; height: 32px; font-size: 1.1rem; position: relative; }
+.btn-close::after { content: ''; position: absolute; inset: -6px; }
+.multi-form-row { padding: 0.55rem 0.65rem !important; margin-bottom: 0.45rem !important; border-radius: var(--radius-sm) !important; }
+
+/* Janelas (modais) */
+.modal-overlay { padding: 0.75rem; }
+.modal-box { border-radius: 12px; padding: 1rem 1.1rem; box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+.modal-hdr { margin-bottom: 0.75rem; padding-bottom: 0.55rem; border-bottom-width: 1px; }
+.modal-hdr h3 { font-size: 1rem; }
+.modal-box .form-footer, .modal-box .modal-footer { padding-top: 0.6rem; margin-top: 0.4rem; }
+
+/* Registrar: blocos de máquina e linhas de processo */
+#machines-list .machine-block { border-radius: var(--radius-sm); margin-bottom: 0.6rem; box-shadow: none; }
+.machine-block-header { padding: 0.45rem 0.8rem; gap: 0.5rem; }
+.machine-block-header h4 { font-size: 0.88rem; }
+.proc-table th { padding: 0.35rem 0.65rem; font-size: 0.66rem; }
+.proc-table td { padding: 0.3rem 0.65rem; }
+.proc-table input[type=number] { padding: 0.3rem 0.45rem; border-width: 1px; }
+#screen-form #last-report-info { padding: 0.35rem 0.65rem !important; font-size: 0.78rem !important; }
+#edit-mode-banner { padding: 0.45rem 0.75rem !important; font-size: 0.82rem !important; border-radius: var(--radius-sm) !important; }
+
+/* Vazão: blocos de leitura e histórico */
+.vazao-mach-block { border-width: 1px; border-radius: var(--radius-sm); margin-bottom: 0.5rem !important; }
+.vazao-mach-block-hdr { padding: 0.4rem 0.75rem; font-size: 0.86rem; gap: 0.5rem; flex-wrap: wrap; }
+.vazao-mach-block .proc-table td { padding: 0.25rem 0.5rem !important; }
+.vazao-mgr-panel { padding: 0.7rem 0.8rem; border-width: 1px; }
+.vazao-hist-item { padding-top: 0.35rem; padding-bottom: 0.35rem; }
+
+/* Receita: etapas */
+.step-card { border-radius: var(--radius-sm); margin-bottom: 0.4rem; }
+
+/* Relatórios PDF e Layout dos PDFs */
+.rpt-grid { gap: 0.6rem; margin-bottom: 1rem; }
+.rpt-card { padding: 0.75rem 0.85rem; gap: 0.4rem; border-radius: var(--radius-sm); }
+.rpt-head h3 { font-size: 0.9rem; }
+.rpt-ic { width: 32px !important; height: 32px !important; font-size: 1rem !important; }
+.rpt-card > p { font-size: 0.78rem; }
+.rpt-btns button { min-height: 36px; padding: 0.35rem 0.6rem; font-size: 0.82rem; }
+.rpt-filter { padding: 0.65rem 0.75rem !important; gap: 0.5rem 0.75rem !important; border-radius: var(--radius-sm) !important; }
+.rpt-section-title { margin: 0.75rem 0 0.4rem !important; }
+#screen-pdf-config .card { margin-bottom: 0.65rem !important; }
+#screen-pdf-config .card h3 { font-size: 0.9rem !important; }
+
+/* Vistorias */
+.equip-section { border-radius: var(--radius-sm); padding: 0.6rem 0.75rem; margin-bottom: 0.5rem; }
+
+/* Financeiro (Cruzamento / Evolução / Ranking) */
+#fin-cross-view .list-item, #fin-rank-view .list-item, #fin-evol-view .list-item { padding: 0.45rem 0.7rem !important; margin-bottom: 0.35rem !important; }
+#fin-evol-chart-wrap { padding: 0.65rem !important; margin-top: 0.75rem !important; }
+
+/* Admin: miolo dos cards */
+#screen-admin .card div[style*="minmax(140px"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.4rem !important; margin-bottom: 0.75rem !important; }
+#screen-admin .card div[style*="minmax(160px"] { gap: 0.4rem !important; }
+#screen-admin .card a.btn-secondary, #screen-admin .card a.btn-primary { padding: 0.45rem 0.85rem !important; min-height: 38px; display: inline-flex; align-items: center; }
+#screen-admin .card [style*="font-size:1.05rem"] { font-size: 0.95rem !important; }
+#screen-admin .card [style*="padding:0.65rem 0;border-bottom"] { padding: 0.45rem 0 !important; }
+#screen-admin #maint-toggle-label + * { margin: 0; }
+#admin-note-types > *, #admin-visit-checklist > * { margin-bottom: 0.3rem !important; }
+
+/* Login */
+.login-container { padding: 1.5rem 1.25rem; }
+.login-card { border-radius: 14px; padding: 1.5rem 1.25rem 1.25rem; box-shadow: 0 8px 24px -10px rgba(15,23,42,0.16); }
+.login-logo { margin-bottom: 0.75rem; }
+#login-logo-img { width: 64px !important; height: 64px !important; border-radius: 14px !important; }
+.login-card h1 { font-size: 1.5rem; margin-bottom: 0.15rem; }
+.login-subtitle { font-size: 0.84rem; margin-bottom: 0.9rem; }
+
+@media (max-width: 640px) {
+  /* Caixas de seleção com área de toque confortável */
+  .form-field .check-label, .form-checks .check-label { min-height: 40px; font-size: 0.9rem; }
+  .form-field input[type="checkbox"], .form-field input[type="radio"] { width: 20px; height: 20px; }
+  .form-panel form { padding: 0.75rem; }
+  .modal-box { padding: 0.9rem 0.85rem; }
+
+  /* Registrar: processo + Executados + Cancelados numa linha só */
+  .machine-block-body .proc-table tr.process-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5.6rem 5.6rem;
+    align-items: end;
+    gap: 0 0.4rem;
+    padding: 0.35rem 0.65rem;
+  }
+  .machine-block-body .proc-table tr.process-row td:nth-child(1) { align-self: center; margin: 0; font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; }
+  .machine-block-body .proc-table tr.process-row td:nth-child(2)::before,
+  .machine-block-body .proc-table tr.process-row td:nth-child(3)::before { font-size: 0.6rem; }
+  .machine-block-body .proc-table input[type=number] { min-height: 44px; font-size: 1rem; }
+
+  /* Vazão: bomba | resultado | selastic, sem estourar a largura */
+  .vazao-mach-block .proc-table thead { display: none; }
+  .vazao-mach-block .proc-table, .vazao-mach-block .proc-table tbody { display: block; width: 100%; }
+  .vazao-mach-block .proc-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6.5rem 5.2rem;
+    grid-template-areas: "n i s" "u i s";
+    align-items: center;
+    column-gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .vazao-mach-block .proc-table tr:last-child { border-bottom: 0; }
+  .vazao-mach-block .proc-table td { padding: 0 !important; border: 0; }
+  .vazao-mach-block .proc-table td:nth-child(1) { grid-area: n; font-size: 0.84rem; }
+  .vazao-mach-block .proc-table td:nth-child(2) { grid-area: u; font-size: 0.7rem !important; }
+  .vazao-mach-block .proc-table td:nth-child(3) { grid-area: i; }
+  .vazao-mach-block .proc-table td:nth-child(4) { grid-area: s; text-align: left !important; }
+  .vazao-mach-block .proc-table td:nth-child(4) label { white-space: normal !important; line-height: 1.15; min-height: 44px; }
+  .vazao-mach-block .proc-table td:nth-child(4) label span { font-size: 0.66rem !important; }
+  .vazao-mach-block .proc-table input[type=number] { min-height: 44px; font-size: 1rem; }
+
+  /* Admin: números do Apps Script numa linha */
+  #screen-admin .card div[style*="minmax(140px"] > div { padding: 0.45rem 0.3rem !important; }
+  #screen-admin .card div[style*="minmax(140px"] [style*="font-size:1rem"] { font-size: 0.82rem !important; }
+  #screen-admin .card div[style*="minmax(140px"] [style*="font-size:0.75rem"] { font-size: 0.64rem !important; }
+
+  .rpt-btns button { min-height: 44px; }
+}
+
+/* Visitas: cabeçalho da visita não estoura no celular */
+.visit-head { gap: 0.5rem; padding: 0.5rem 0.75rem; }
+.visit-head .btn-primary, .cx-row .btn-primary, .rgh-actions .btn-primary { width: auto; }
+.visit-pill { font-size: 0.66rem; padding: 1px 8px; }
+.visit-actions { gap: 0.35rem; }
+@media (max-width: 640px) {
+  .visit-head { flex-wrap: wrap; row-gap: 0.3rem; }
+  .visit-head .vh-main { flex: 1 1 calc(100% - 2rem); }
+  .visit-head .visit-pill { margin-left: 1.65rem; }
+  .visit-head .btn-primary.btn-sm { margin-left: auto; min-height: 36px !important; }
+  .visit-actions .btn-primary, .visit-actions .btn-secondary { width: 100%; }
+}
+
+/* Janela de envio do relatório */
+#modal-share button { min-height: 44px; padding: 0.45rem 0.8rem !important; font-size: 0.88rem !important; border-radius: 8px !important; }
+#modal-share hr, #modal-share [style*="border-top"] { margin-top: 0.6rem !important; padding-top: 0.6rem !important; }
+
+/* Excluir discreto também nos painéis de vazão, tipos de nota e checklist */
+.vazao-mgr-panel button[onclick*="_deleteVazao"] { filter: grayscale(1); opacity: 0.6; background: transparent; border: 0; min-width: 36px; min-height: 36px; cursor: pointer; }
+.vazao-mgr-panel button[onclick*="_deleteVazao"]:hover { filter: none; opacity: 1; }

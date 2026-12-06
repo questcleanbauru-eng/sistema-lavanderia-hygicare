@@ -371,7 +371,7 @@ async function _openPushSettings() {
     : '<div style="color:#b45309;font-weight:700;font-size:0.95rem">🔕 Não ativado neste dispositivo</div>';
   const installNote = (installed || installExempt) ? '' : '<div style="font-size:0.78rem;color:var(--muted);margin-top:0.5rem">⚠️ Você está pelo navegador, não pelo app instalado — as notificações não funcionam de forma confiável assim.</div>';
   overlay.innerHTML = `
-    <div style="background:#fff;border-radius:16px;padding:1.5rem;max-width:340px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+    <div style="background:#fff;border-radius:12px;padding:1.1rem;max-width:340px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)">
       <div style="font-size:1.05rem;font-weight:700;margin-bottom:0.7rem;color:var(--text)">🔔 Notificações</div>
       ${statusLine}
       ${installNote}
@@ -526,11 +526,11 @@ function confirmAction(msg, confirmLabel = 'Confirmar', danger = true) {
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1.25rem';
     const btnColor = danger ? '#ef4444' : '#2563eb';
     overlay.innerHTML = `
-      <div style="background:#fff;border-radius:16px;padding:1.5rem 1.25rem;max-width:320px;width:100%;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.25)">
-        <p style="font-size:1rem;line-height:1.5;margin-bottom:1.3rem;color:#111827">${msg}</p>
+      <div style="background:#fff;border-radius:12px;padding:1.1rem 1rem;max-width:320px;width:100%;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.25)">
+        <p style="font-size:0.92rem;line-height:1.5;margin-bottom:1rem;color:#111827">${msg}</p>
         <div style="display:flex;gap:0.75rem;justify-content:center">
-          <button id="_cd-cancel" style="flex:1;padding:0.75rem;border:1.5px solid #e5e7eb;border-radius:10px;background:#f9fafb;cursor:pointer;font-size:0.95rem;font-weight:600">Cancelar</button>
-          <button id="_cd-ok" style="flex:1;padding:0.75rem;border:none;border-radius:10px;background:${btnColor};color:#fff;cursor:pointer;font-size:0.95rem;font-weight:700">${confirmLabel}</button>
+          <button id="_cd-cancel" style="flex:1;padding:0.55rem;min-height:44px;border:1.5px solid #e5e7eb;border-radius:10px;background:#f9fafb;cursor:pointer;font-size:0.95rem;font-weight:600">Cancelar</button>
+          <button id="_cd-ok" style="flex:1;padding:0.55rem;min-height:44px;border:none;border-radius:10px;background:${btnColor};color:#fff;cursor:pointer;font-size:0.95rem;font-weight:700">${confirmLabel}</button>
         </div>
       </div>`;
     document.body.appendChild(overlay);
@@ -548,7 +548,7 @@ function _vazaoPrompt(machineCount) {
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1.25rem';
     overlay.innerHTML = `
-      <div style="background:#fff;border-radius:16px;padding:1.5rem 1.25rem;max-width:340px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,0.25)">
+      <div style="background:#fff;border-radius:12px;padding:1.1rem 1rem;max-width:340px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,0.25)">
         <div style="font-size:1.75rem;text-align:center;margin-bottom:0.4rem">💧</div>
         <h3 style="font-size:1rem;font-weight:700;color:#1e293b;text-align:center;margin-bottom:0.4rem">Cadastrar Bombas de Vazão?</h3>
         <p style="font-size:0.83rem;color:#64748b;text-align:center;margin-bottom:1.25rem;line-height:1.4">Criar automaticamente BOMBA 1 a BOMBA N${plural}?</p>
@@ -8394,7 +8394,7 @@ ${opSections}
       const overlay = document.createElement('div');
       overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1.25rem';
       overlay.innerHTML = `
-        <div style="background:#fff;border-radius:16px;padding:1.5rem 1.25rem;max-width:360px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,0.25);max-height:80vh;display:flex;flex-direction:column">
+        <div style="background:#fff;border-radius:12px;padding:1.1rem 1rem;max-width:360px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,0.25);max-height:80vh;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem">
             <div style="font-size:1rem;font-weight:700;color:#111827">🔔 Novidades — últimas 48h</div>
             <button id="_nov-close" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:#6b7280;padding:0 4px">✕</button>
@@ -13590,13 +13590,13 @@ ${inactiveSec}
           const diffColor = diff === null ? 'var(--muted)' : diff > 0 ? '#16a34a' : '#dc2626';
           const diffTxt   = diff === null ? '—' : (diff >= 0 ? '+' : '') + fmtR(diff);
 
-          html += `<div style="background:var(--card,#fff);border:1px solid var(--border);border-left:4px solid var(--primary,#2563eb);border-radius:8px;padding:0.6rem 0.75rem;margin-bottom:0.5rem">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;margin-bottom:0.35rem">
+          html += `<div style="background:var(--card,#fff);border:1px solid var(--border);border-left:3px solid var(--primary,#2563eb);border-radius:6px;padding:0.4rem 0.65rem;margin-bottom:0.35rem">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;margin-bottom:0.2rem">
               <span style="font-weight:700;font-size:0.82rem;line-height:1.3">${escHtml(r.clientName)}
                 <span style="font-weight:600;font-size:0.72rem;color:var(--muted)">· ${mesCell(r)}</span></span>
               <span style="font-weight:700;color:var(--primary,#2563eb);white-space:nowrap;font-size:0.85rem">${fmtR(r.totalVenda)}</span>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.2rem 0.75rem;font-size:0.76rem">
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.1rem 0.4rem;font-size:0.7rem;line-height:1.3;font-variant-numeric:tabular-nums">
               <div><span style="color:var(--muted)">Kg lavado</span><br><strong>${r.kg > 0 ? fmtKg(r.kg) : '—'}</strong></div>
               <div><span style="color:var(--muted)">Preço efetivo</span><br><strong>${efectivo !== null ? fmtR(efectivo) : '—'}</strong></div>
               <div><span style="color:var(--muted)">Contrato/kg</span><br><strong>${r.priceKgContract ? fmtR(r.priceKgContract) : '—'}</strong></div>
