@@ -7786,6 +7786,51 @@ ${opSections}
       _downloadCsv(rows, `trocas-selastic-${(client.name||'cliente').replace(/\s+/g,'-')}_${startDate||'inicio'}_${endDate||'hoje'}.csv`);
     });
 
+    // --- Excel: Monitoramento Variação x Selastic (todos os clientes) ---
+    // Lista TODA leitura de vazão (não só as trocas) com a variação % vs a
+    // leitura anterior da mesma bomba, mais se a troca foi marcada naquela
+    // leitura — pra acompanhar ao longo do tempo, com mais casos reais, se
+    // variação grande realmente antecede a troca ou não (ver conversa:
+    // o primeiro caso real conferido foi inconclusivo).
+    document.getElementById('btn-csv-selastic-monitor')?.addEventListener('click', async () => {
+      if (!canDo('pdf_report')) return toast('Sem permissão.', 'error');
+      let [clients, vazaoRecs, machines] = await Promise.all([
+        dbGetAll_raw('clients'), dbGetAll_raw('vazao_records'), dbGetAll_raw('machines'),
+      ]);
+      ({ clients, records: vazaoRecs } = _csvRoleFilter(vazaoRecs, clients));
+      const clientMap  = Object.fromEntries(clients.map(c => [Number(c.id), c.name]));
+      const machineMap = Object.fromEntries(machines.map(m => [Number(m.id), m.name]));
+      const recDateStr = r => ((r.date || r.created_at || '').substring(0, 10));
+
+      // Agrupa por cliente+máquina+bomba pra calcular a variação em sequência
+      const groups = {};
+      for (const r of vazaoRecs) {
+        if (r.vazao_name === '__manutencao__' || !clientMap[Number(r.client_id)]) continue;
+        const key = `${r.client_id}|||${r.machine_id}|||${(r.vazao_name||'').trim().toLowerCase()}`;
+        (groups[key] ||= []).push(r);
+      }
+
+      const rows = [['Cliente','Máquina','Bomba','Data','Valor','Unidade','Variação % vs anterior','Selastic trocado?','Registrado por']];
+      for (const recs of Object.values(groups)) {
+        const sorted = recs.sort((a,b) => recDateStr(a).localeCompare(recDateStr(b)));
+        sorted.forEach((r, idx) => {
+          const prev = sorted[idx - 1];
+          let pctStr = '';
+          if (prev && Number(prev.value) !== 0) {
+            const pct = ((Number(r.value) - Number(prev.value)) / Math.abs(Number(prev.value))) * 100;
+            pctStr = String(pct.toFixed(1)).replace('.', ',');
+          }
+          rows.push([
+            clientMap[Number(r.client_id)] || '', machineMap[Number(r.machine_id)] || '', r.vazao_name || '',
+            recDateStr(r), String(Number(r.value||0)).replace('.', ','), r.vazao_unit || '',
+            pctStr, Number(r.selastic_changed) ? 'Sim' : 'Não', r.user || '',
+          ]);
+        });
+      }
+      if (rows.length <= 1) return toast('Nenhuma leitura de vazão encontrada.', 'warning');
+      _downloadCsv(rows, `monitoramento-variacao-selastic_${new Date().toISOString().slice(0,10)}.csv`);
+    });
+
     // --- Excel: Agrupado ---
     document.getElementById('btn-csv-grouped')?.addEventListener('click', async () => {
       if (!canDo('pdf_report')) return toast('Sem permissão.', 'error');
