@@ -34,7 +34,7 @@ const HEADERS = {
                    'active','sellerName','manager','permissions','sellers_access','created_at'],
   Vazoes:         ['id','machine_id','name','unit','created_at'],
   VazaoRegistros:  ['id','date','client_id','machine_id','vazao_id',
-                    'vazao_name','vazao_unit','value','user','created_at'],
+                    'vazao_name','vazao_unit','value','selastic_changed','user','created_at'],
   Receitas:        ['id','client_id','name','date','version','all_machines','machine_info','created_by','status',
                     'replaces_id','edit_notes','rejection_notes',
                     'approved_by','approved_at','steps','created_at'],
